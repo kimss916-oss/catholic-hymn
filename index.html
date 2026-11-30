@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.106-TEST">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.107-TEST">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -1111,7 +1111,7 @@ header p{color:#d6eae3 !important;}
   </div>
   <div id="statsHistory" class="stats-history" style="display:none"></div>
 </div>
-<footer class="app-version-footer" aria-label="앱 버전">V3.23.106-TEST</footer>
+<footer class="app-version-footer" aria-label="앱 버전">V3.23.107-TEST</footer>
 </section>
 <section id="viewer" class="viewer">
 <div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button onclick="full();event.stopPropagation()">전체화면</button></div>
@@ -1619,7 +1619,7 @@ function psalmLiturgicalCycle(date){
  return ['year-a','year-b','year-c'][((litYear-2026)%3+3)%3];
 }
 function psalmDefaultUpload(date){
- const d=monthlyData.days.find(x=>x.date===date);
+ const d=findVisibleScheduleDay(date);
  const folder=psalmLiturgicalCycle(date);
  const suffix={'year-a':'가해','year-b':'나해','year-c':'다해'}[folder];
  const name=psalmConvertFilename((d?.liturgy||'화답송').trim()+'_'+suffix);
@@ -1653,7 +1653,7 @@ function psalmCloseDedicated(){
 }
 function psalmRegisterFromMass(date){
  if(!accompMassAuthorized)return;
- const day=monthlyData.days.find(x=>x.date===date);
+ const day=findVisibleScheduleDay(date);
  if(!day){alert('해당 날짜의 성가표를 찾지 못했습니다.');return;}
  psalmCloseDedicated();
  // The standalone editor does not open the monthly psalm management screen.
@@ -2001,7 +2001,7 @@ function psalmButton(d){
 }
 function openPsalm(date, ev, forcePreview=false){
  if(ev){ev.preventDefault();ev.stopPropagation();}
- const d=monthlyData.days.find(x=>x.date===date),url=d&&psalmUrl(d);
+ const d=findVisibleScheduleDay(date),url=d&&psalmUrl(d);
  if(!url||(!forcePreview&&psalmStatus[date]!=='ok'))return;
  // 화답송도 기존 성가 악보 뷰어 안에서 표시 (새 탭 생성 방지)
  if(!viewer.classList.contains('open'))returnScrollY=window.scrollY||0;
@@ -2015,8 +2015,8 @@ function openPsalm(date, ev, forcePreview=false){
 function verifyPsalmAssets(){
  Object.keys(PSALM_ASSETS).forEach(date=>{
   if(psalmStatus[date])return;
+  const d=findVisibleScheduleDay(date);if(!d)return;
   psalmStatus[date]='loading';
-  const d=monthlyData.days.find(x=>x.date===date);if(!d)return;
   const img=new Image();
   img.onload=()=>{psalmStatus[date]='ok';refreshPsalmButtons();};
   img.onerror=()=>{psalmStatus[date]='missing';refreshPsalmButtons();};
@@ -2025,14 +2025,14 @@ function verifyPsalmAssets(){
 }
 function refreshPsalmButtons(){
  document.querySelectorAll('[data-psalm-date]').forEach(el=>{
-  const d=monthlyData.days.find(x=>x.date===el.dataset.psalmDate);
+  const d=findVisibleScheduleDay(el.dataset.psalmDate);
   if(d)el.innerHTML=psalmButton(d);
  });
 }
 // V3.23.47: 미래 주일별 미사곡 보기 (현재/지난 성가표 상태와 분리)
 const futureMassMode={};
 function toggleFutureMass(date,mode){
- const d=monthlyData.days.find(x=>x.date===date);
+ const d=findVisibleScheduleDay(date);
  if(!d||!isMassDay(d))return;
  if(mode==='accomp'&&!accompMassAuthorized)return;
  futureMassMode[date]=futureMassMode[date]===mode?'':mode;
@@ -2052,7 +2052,7 @@ function futureMassRows(d,mode){
  }).join('')}</div>`;
 }
 function openFutureMassHymn(n,date,mode){
- const d=monthlyData.days.find(x=>x.date===date);if(!d)return;
+ const d=findVisibleScheduleDay(date);if(!d)return;
  // 반주용 악보는 기존 권한 검사와 기존 뷰어를 그대로 사용
  if(mode==='accomp'&&!accompMassAuthorized)return;
  accompMassOpen=mode==='accomp'&&accompMassAuthorized;
@@ -2122,10 +2122,11 @@ async function saveHymnEdit(){
   const r=await hymnEditRequest('HYMN_EDIT_SAVE',{date,changes,expected:hymnEditExpected},45000);
   if(!r.ok)throw new Error(r.message||'저장 실패');
   // 저장 결과는 서버 원본 재조회로 확인하며, 원격 월 캐시를 비워 즉시 갱신한다.
-  const pending=hymnScheduleRequests.get(monthlyData.year+'-'+monthlyData.month);if(pending)await pending;
-  hymnScheduleLoaded.delete(monthlyData.year+'-'+monthlyData.month);
-  await loadHymnScheduleMonth(monthlyData.year,monthlyData.month);
-  if(!hymnScheduleLoaded.has(monthlyData.year+'-'+monthlyData.month)){closeHymnEdit();alert('저장은 완료되었으나 화면 갱신에 실패했습니다. 다시 열어 주세요.');return;}
+  const [editYear,editMonth]=date.split('-').map(Number),editKey=editYear+'-'+editMonth;
+  const pending=hymnScheduleRequests.get(editKey);if(pending)await pending;
+  hymnScheduleLoaded.delete(editKey);
+  await loadHymnScheduleMonth(editYear,editMonth);
+  if(!hymnScheduleLoaded.has(editKey)){closeHymnEdit();alert('저장은 완료되었으나 화면 갱신에 실패했습니다. 다시 열어 주세요.');return;}
   if(hymnEditCurrentDate===date){closeHymnEdit();alert(r.changed?'성가표가 저장되었습니다.':'변경된 내용이 없습니다.');}
  }catch(e){hymnEditStatus('저장 실패. 다시 시도해 주세요.');}
  finally{hymnEditLoading=false;document.getElementById('hymnEditSaveButton').disabled=!hymnEditExpected;}
@@ -2150,7 +2151,7 @@ function dayCard(d){
  const edit=hymnEditAllowed(d.date)?`<button type="button" class="hymn-edit-trigger" onclick="openHymnEdit('${d.date}')">수정</button>`:'';
  const massActions=sunday?`<button class="${mode==='mass'?'active':''}" onclick="toggleFutureMass('${d.date}','mass')">${mode==='mass'?'미사곡 닫기':'미사곡 보기'}</button>${accompMassAuthorized?`<button class="${mode==='accomp'?'active':''}" onclick="toggleFutureMass('${d.date}','accomp')">${mode==='accomp'?'반주용 닫기':'반주용 미사곡'}</button>`:''}`:'';
  const actions=(massActions||edit)?`<div class="today-mass-actions day-card-actions">${massActions}${edit}</div>`:'';
- return `<div class="month-card ${d.weekday==='주일'?'sunday':''}"><div class="month-head"><div class="date-badge">${monthlyData.month}/${d.day} ${d.weekday}</div><div class="liturgy">${d.liturgy||' '}</div></div>${actions}${has?`<div class="song-grid">${songBoxes(d)}</div>`:'<div class="note">지정 성가 없음</div>'}${futureMassRows(d,mode)}${hymnNoteMarkup(d['비고'])}</div>`;
+ return `<div class="month-card ${d.weekday==='주일'?'sunday':''}"><div class="month-head"><div class="date-badge">${Number(d.date.slice(5,7))}/${d.day} ${d.weekday}</div><div class="liturgy">${d.liturgy||' '}</div></div>${actions}${has?`<div class="song-grid">${songBoxes(d)}</div>`:'<div class="note">지정 성가 없음</div>'}${futureMassRows(d,mode)}${hymnNoteMarkup(d['비고'])}</div>`;
 }
 
 // V3.23.27: 사용자가 현재 표시된 미사곡 번호를 본당 확정 번호로 확인함.
@@ -2172,7 +2173,7 @@ const MASS_HYMN_MASTER=[
 ];
 let massSongsVisible=false;
 function isMassDay(d){
- const date=new Date(monthlyData.year,monthlyData.month-1,d.day);
+ const date=new Date(Number(d.date.slice(0,4)),Number(d.date.slice(5,7))-1,d.day);
  const mm=date.getMonth()+1,day=date.getDate();
  return d.weekday==='주일'||(mm===12&&day===25)||(mm===8&&day===15)||/부활.*(성야|밤미사|대축일)/.test(d.liturgy||'');
 }
@@ -2294,11 +2295,24 @@ function renderMassSongList(){
  }).join('');
  list.innerHTML='<p class="mass-info">'+massMasterNotice()+'</p>'+`<section class="mass-list-card"><div class="mass-list-title"><strong>교중 미사 미사곡</strong><small>미사곡 전용 목록 · 성가번호를 누르면 악보 열기</small></div>${rows}</section>`;
 }
+function scheduleDayFromArchive(row,y,m){
+ const raw=String(row.date||''); const day=Number(raw.split(/[-/]/).pop());
+ const date=`${y}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+ return normalizeHymnRemoteDay({...row,date,day,weekday:row.weekday||['주일','월','화','수','목','금','토'][new Date(y,m-1,day).getDay()]});
+}
+function nextScheduleMonth(y,m){const d=new Date(y,m,1);return [d.getFullYear(),d.getMonth()+1];}
+function upcomingScheduleDays(){
+ const now=new Date(), y=now.getFullYear(),m=now.getMonth()+1;
+ if(Number(monthlyData.year)!==y||Number(monthlyData.month)!==m)return [];
+ const [ny,nm]=nextScheduleMonth(y,m),pack=getMonthPack(ny,nm);
+ return [...monthlyData.days.filter(d=>d.day>now.getDate()),...(pack?.days||[]).map(d=>scheduleDayFromArchive(d,ny,nm))].sort((a,b)=>a.date.localeCompare(b.date));
+}
+function findVisibleScheduleDay(date){return monthlyData.days.find(d=>d.date===date)||upcomingScheduleDays().find(d=>d.date===date);}
 function renderMonthList(){if(monthView==='mass'){renderMassSongList();return;}if(monthView==='funeral'||monthView==='holyhour'){renderSpecialSongs(monthView);return;}
  const now=new Date(); let days=monthlyData.days;
  if(monthView==='today'){days=(now.getFullYear()===monthlyData.year&&now.getMonth()+1===monthlyData.month)?days.filter(d=>d.day===now.getDate()):[]}
  if(monthView==='sunday')days=days.filter(d=>d.weekday==='주일');
- if((monthView==='all'||monthView==='sunday')&&now.getFullYear()===monthlyData.year&&now.getMonth()+1===monthlyData.month)days=days.filter(d=>d.day>now.getDate());
+ if((monthView==='all'||monthView==='sunday')&&now.getFullYear()===monthlyData.year&&now.getMonth()+1===monthlyData.month){days=upcomingScheduleDays();if(monthView==='sunday')days=days.filter(d=>d.weekday==='주일');}
  monthList.innerHTML=(days.length?days.map(dayCard).join(''):'<div class="note">해당 날짜의 성가표가 없습니다.</div>');
 }
 function renderMonth(){renderTodayHighlight();renderMonthList();verifyPsalmAssets();refreshPsalmButtons();}
@@ -2339,6 +2353,14 @@ function initScheduleYearOptions(){
  ys.replaceChildren(...Array.from({length:current+2-first},(_,i)=>new Option((first+i)+'년',String(first+i))));
  ys.value=String(scheduleViewYear);
  document.getElementById('scheduleMonth').value=String(scheduleViewMonth);
+}
+// Keep the embedded month as a fallback archive, and use the calendar month as the active month.
+if(Number(monthlyData.year)!==scheduleViewYear||Number(monthlyData.month)!==scheduleViewMonth){
+ const old=monthlyData;
+ if(!monthlyArchive.some(p=>Number(p.year)===Number(old.year)&&Number(p.month)===Number(old.month)))monthlyArchive.push({year:old.year,month:old.month,days:old.days.map(d=>({date:d.date,weekday:d.weekday,liturgy:d.liturgy,entrance:d.songs['입당'].join(','),offertory:d.songs['봉헌'].join(','),communion:d.songs['성체'].join(','),recessional:d.songs['파견'].join(','),offertoryText:d['봉헌텍스트'],note:d['비고']}))});
+ const pack=monthlyArchive.find(p=>Number(p.year)===scheduleViewYear&&Number(p.month)===scheduleViewMonth);
+ monthlyData={...old,year:scheduleViewYear,month:scheduleViewMonth,title:`${scheduleViewYear}년 ${scheduleViewMonth}월 성가표`,days:(pack?.days||[]).map(d=>scheduleDayFromArchive(d,scheduleViewYear,scheduleViewMonth))};
+ if(pack)monthlyArchive.splice(monthlyArchive.indexOf(pack),1);
 }
 initScheduleYearOptions();
 function archiveEscape(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -2551,6 +2573,7 @@ function showStats(){
 }
 
 function showToday(){
+ loadHymnScheduleMonth(...nextScheduleMonth(monthlyData.year,monthlyData.month));
  setMainTab('mainTabToday');
  openMainPanel('todayPanel');
  renderMonth();
@@ -2603,12 +2626,14 @@ function applyHymnScheduleRemote(y,m,days){
   }else{
     const pack={year:y,month:m,days:days.map(d=>{
       const parsed=normalizeHymnRemoteDay(d);
-      return {date:parsed.date,liturgy:parsed.liturgy,
+      return {date:parsed.date,weekday:parsed.weekday,liturgy:parsed.liturgy,
         entrance:parsed.songs['입당'].join(','),offertory:parsed.songs['봉헌'].join(','),
         communion:parsed.songs['성체'].join(','),recessional:parsed.songs['파견'].join(','),offertoryText:parsed['봉헌텍스트'],note:parsed['비고']};
     })};
     const i=monthlyArchive.findIndex(p=>Number(p.year)===y&&Number(p.month)===m);
     if(i>=0)monthlyArchive[i]=pack;else monthlyArchive.push(pack);
+    const [ny,nm]=nextScheduleMonth(monthlyData.year,monthlyData.month);
+    if(y===ny&&m===nm){renderMonthList();verifyPsalmAssets();refreshPsalmButtons();}
     if(Number(document.getElementById('scheduleYear').value)===y&&Number(document.getElementById('scheduleMonth').value)===m)renderArchiveMonth();
   }
   if(typeof renderStats==='function'&&document.getElementById('statsPanel')?.style.display!=='none'){
@@ -2640,6 +2665,7 @@ async function loadHymnScheduleMonth(y,m){
 window.addEventListener('load',()=>{
   loadHymnScheduleMonth(Number(monthlyData.year),Number(monthlyData.month));
   loadHymnScheduleMonth(scheduleViewYear,scheduleViewMonth);
+  loadHymnScheduleMonth(...nextScheduleMonth(monthlyData.year,monthlyData.month));
   // 이전 월 데이터는 통계에도 쓰이므로 비동기로 갱신한다.
   monthlyArchive.forEach(p=>loadHymnScheduleMonth(Number(p.year),Number(p.month)));
 });
