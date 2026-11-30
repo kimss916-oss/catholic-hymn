@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.107-TEST">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.109-TEST">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -1014,6 +1014,18 @@ header p{color:#d6eae3 !important;}
 #monthList .month-card .day-card-actions{display:flex;flex-wrap:nowrap;justify-content:flex-end;align-items:center;gap:6px;margin:0 0 10px;}
 #monthList .month-card .day-card-actions button{flex:0 1 auto;min-width:0;white-space:nowrap;margin:0;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.25;}
 @media(max-width:380px){#monthList .month-card .day-card-actions{gap:4px}#monthList .month-card .day-card-actions button{padding:7px 5px;font-size:12px}}
+
+/* V3.23.109: monthly hymn cards — compact numbers and separate offertory note */
+#monthList .month-card .song-grid .song-box .song-buttons{
+  flex-wrap:wrap!important; row-gap:4px!important;
+}
+#monthList .month-card .song-grid .song-box .song-buttons > .song-text{
+  display:block; flex:0 0 100%; min-width:0; text-align:center;
+  font-size:14px; line-height:1.35; overflow-wrap:anywhere;
+}
+#monthList .month-card .song-grid .song-box .song-buttons > button.song-link{
+  height:34px!important;
+}
 </style></head><body><div class="app">
 <header><h1>가톨릭 성가</h1><p>성가 검색 · 악보 보기 · 반주자용 오늘의 성가</p></header>
 <main>
@@ -1111,7 +1123,7 @@ header p{color:#d6eae3 !important;}
   </div>
   <div id="statsHistory" class="stats-history" style="display:none"></div>
 </div>
-<footer class="app-version-footer" aria-label="앱 버전">V3.23.107-TEST</footer>
+<footer class="app-version-footer" aria-label="앱 버전">V3.23.109-TEST</footer>
 </section>
 <section id="viewer" class="viewer">
 <div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button onclick="full();event.stopPropagation()">전체화면</button></div>
@@ -2298,7 +2310,7 @@ function renderMassSongList(){
 function scheduleDayFromArchive(row,y,m){
  const raw=String(row.date||''); const day=Number(raw.split(/[-/]/).pop());
  const date=`${y}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
- return normalizeHymnRemoteDay({...row,date,day,weekday:row.weekday||['주일','월','화','수','목','금','토'][new Date(y,m-1,day).getDay()]});
+ return normalizeHymnRemoteDay({...row,date,day,weekday:['주일','월','화','수','목','금','토'][new Date(y,m-1,day).getDay()]});
 }
 function nextScheduleMonth(y,m){const d=new Date(y,m,1);return [d.getFullYear(),d.getMonth()+1];}
 function upcomingScheduleDays(){
