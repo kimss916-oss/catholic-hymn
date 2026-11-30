@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.109-TEST">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.110-TEST">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -1081,6 +1081,7 @@ header p{color:#d6eae3 !important;}
  <div class="hymn-edit-dialog"><h2 id="hymnEditTitle">성가표 개별 수정</h2><p id="hymnEditInfo"></p>
  <label class="hymn-edit-field">입당<input id="hymnEditEntrance" inputmode="text" autocomplete="off"></label>
  <label class="hymn-edit-field">봉헌<input id="hymnEditOffertory" inputmode="text" autocomplete="off"></label>
+ <label class="hymn-edit-field">봉헌 비고 (선택)<input id="hymnEditOffertoryText" type="text" maxlength="300" placeholder="예: 2차봉헌" autocomplete="off"></label>
  <label class="hymn-edit-field">성체<input id="hymnEditCommunion" inputmode="text" autocomplete="off"></label>
  <label class="hymn-edit-field">파견<input id="hymnEditRecessional" inputmode="text" autocomplete="off"></label>
  <label class="hymn-edit-field">비고<textarea id="hymnEditNote" rows="3" maxlength="1000"></textarea></label>
@@ -1123,7 +1124,7 @@ header p{color:#d6eae3 !important;}
   </div>
   <div id="statsHistory" class="stats-history" style="display:none"></div>
 </div>
-<footer class="app-version-footer" aria-label="앱 버전">V3.23.109-TEST</footer>
+<footer class="app-version-footer" aria-label="앱 버전">V3.23.110-TEST</footer>
 </section>
 <section id="viewer" class="viewer">
 <div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button onclick="full();event.stopPropagation()">전체화면</button></div>
@@ -2114,8 +2115,8 @@ async function openHymnEdit(date){
   if(!r.ok||!r.row)throw new Error(r.message||'조회 실패');
   if(hymnEditCurrentDate!==date)return;
   const d=r.row;
-  hymnEditExpected={ENTRANCE:d.ENTRANCE||'',OFFERTORY:d.OFFERTORY||'',COMMUNION:d.COMMUNION||'',RECESSIONAL:d.RECESSIONAL||'',NOTE:d.NOTE||''};
-  for(const [id,key] of [['hymnEditEntrance','ENTRANCE'],['hymnEditOffertory','OFFERTORY'],['hymnEditCommunion','COMMUNION'],['hymnEditRecessional','RECESSIONAL'],['hymnEditNote','NOTE']])document.getElementById(id).value=d[key]||'';
+  hymnEditExpected={ENTRANCE:d.ENTRANCE||'',OFFERTORY:d.OFFERTORY||'',OFFERTORY_TEXT:d.OFFERTORY_TEXT||'',COMMUNION:d.COMMUNION||'',RECESSIONAL:d.RECESSIONAL||'',NOTE:d.NOTE||''};
+  for(const [id,key] of [['hymnEditEntrance','ENTRANCE'],['hymnEditOffertory','OFFERTORY'],['hymnEditOffertoryText','OFFERTORY_TEXT'],['hymnEditCommunion','COMMUNION'],['hymnEditRecessional','RECESSIONAL'],['hymnEditNote','NOTE']])document.getElementById(id).value=d[key]||'';
   document.getElementById('hymnEditInfo').textContent=d.LITURGY||'';
   document.getElementById('hymnEditSaveButton').disabled=false;
  }catch(e){hymnEditStatus('조회 실패. 다시 시도해 주세요.');}
@@ -2125,8 +2126,9 @@ function closeHymnEdit(){document.getElementById('hymnEditModal').hidden=true;hy
 async function saveHymnEdit(){
  const date=hymnEditCurrentDate;
  if(!date||!hymnEditExpected||!hymnEditAllowed(date)||hymnEditLoading)return;
- const changes={ENTRANCE:document.getElementById('hymnEditEntrance').value,OFFERTORY:document.getElementById('hymnEditOffertory').value,COMMUNION:document.getElementById('hymnEditCommunion').value,RECESSIONAL:document.getElementById('hymnEditRecessional').value,NOTE:document.getElementById('hymnEditNote').value};
- for(const [k,v] of Object.entries(changes))if(k!=='NOTE'&&v.trim()&&!/^\d{1,3}(\s*,\s*\d{1,3})*$/.test(v.trim())){hymnEditStatus(k+' 성가번호를 쉼표로 구분해 입력해 주세요.');return;}
+ const changes={ENTRANCE:document.getElementById('hymnEditEntrance').value,OFFERTORY:document.getElementById('hymnEditOffertory').value,OFFERTORY_TEXT:document.getElementById('hymnEditOffertoryText').value,COMMUNION:document.getElementById('hymnEditCommunion').value,RECESSIONAL:document.getElementById('hymnEditRecessional').value,NOTE:document.getElementById('hymnEditNote').value};
+ for(const [k,v] of Object.entries(changes))if(k!=='NOTE'&&k!=='OFFERTORY_TEXT'&&v.trim()&&!/^\d{1,3}(\s*,\s*\d{1,3})*$/.test(v.trim())){hymnEditStatus(k+' 성가번호를 쉼표로 구분해 입력해 주세요.');return;}
+ if(changes.OFFERTORY_TEXT.length>300||/^[=+@-]/.test(changes.OFFERTORY_TEXT.trim())||/[\r\n]/.test(changes.OFFERTORY_TEXT)){hymnEditStatus('봉헌 비고 입력값을 확인해 주세요.');return;}
  if(changes.NOTE.length>1000||/^[=+@]/.test(changes.NOTE.trim())){hymnEditStatus('비고 입력값을 확인해 주세요.');return;}
  if(!confirm(date+' 성가표를 저장하시겠습니까?'))return;
  hymnEditLoading=true;document.getElementById('hymnEditSaveButton').disabled=true;hymnEditStatus('저장 중…');
