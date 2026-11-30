@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.111-TEST">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.112-TEST">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -1080,7 +1080,7 @@ header p{color:#d6eae3 !important;}
 </div><div id="psalmMapAdminMount"></div>
 <div class="hero"><b>2026년 11월 성가표</b><p style="margin-bottom:0;color:#70798a">성가번호를 누르면 악보를 볼 수 있습니다.</p></div>
 <div id="todayHighlight"></div>
-<div class="view-filter"><button id="viewAll" class="active" onclick="setMonthView('all')">전체</button><button id="viewSunday" onclick="setMonthView('sunday')">주일</button><button id="viewFuneral" onclick="setMonthView('funeral')">장례</button><button id="viewHolyHour" onclick="setMonthView('holyhour')">성시간</button><button id="viewMass" onclick="setMonthView('mass')">미사곡</button></div>
+<div class="view-filter"><button id="viewAll" onclick="setMonthView('all')">전체</button><button id="viewSunday" class="active" onclick="setMonthView('sunday')">주일·대축일</button><button id="viewFuneral" onclick="setMonthView('funeral')">장례</button><button id="viewHolyHour" onclick="setMonthView('holyhour')">성시간</button><button id="viewMass" onclick="setMonthView('mass')">미사곡</button></div>
 <div id="monthList" class="results"></div>
 <div id="hymnEditModal" class="hymn-edit-modal" hidden role="dialog" aria-modal="true" aria-labelledby="hymnEditTitle">
  <div class="hymn-edit-dialog"><h2 id="hymnEditTitle">성가표 개별 수정</h2><p id="hymnEditInfo"></p>
@@ -1129,7 +1129,7 @@ header p{color:#d6eae3 !important;}
   </div>
   <div id="statsHistory" class="stats-history" style="display:none"></div>
 </div>
-<footer class="app-version-footer" aria-label="앱 버전">V3.23.111-TEST</footer>
+<footer class="app-version-footer" aria-label="앱 버전">V3.23.112-TEST</footer>
 </section>
 <section id="viewer" class="viewer">
 <div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button onclick="full();event.stopPropagation()">전체화면</button></div>
@@ -1432,7 +1432,7 @@ pages.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{if(!viewer.classList.contains('open'))return;if(e.key==='ArrowRight'||e.key==='PageDown')turnPage(1);if(e.key==='ArrowLeft'||e.key==='PageUp')turnPage(-1);if(e.key==='Escape'&&!document.fullscreenElement){if(isHymnFullscreen()){viewer.classList.remove('fullscreen-mode');resetScoreZoom();showControls(false);syncFullscreenButton()}else back()}});
 
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&viewer.classList.contains('fullscreen-mode')){viewer.classList.remove('fullscreen-mode');resetScoreZoom();showControls(false);syncFullscreenButton();}});
-let monthView='all';
+let monthView='sunday';
 function songBoxes(d){
  const labels=['입당','봉헌','성체','파견'];
  return labels.map(k=>{let a=(d.songs[k]||[]);let seq=JSON.stringify(a);let buttons=a.map(n=>`<button class="song-link" onclick="openHymn(${n},0,'schedule',${seq})">${n}</button>`).join('');let extra=(k==='봉헌'&&d.봉헌텍스트)?`<span class="song-text">${d.봉헌텍스트}</span>`:'';let body=(buttons||extra)?`<div class="song-buttons">${buttons}${extra}</div>`:'<span class="empty-song">-</span>';return `<div class="song-box"><b>${k}</b>${body}</div>`}).join('');
@@ -2191,10 +2191,15 @@ const MASS_HYMN_MASTER=[
  {key:'주님께 나라와 권능과',numbers:[389]}, {key:'하느님의 어린양',numbers:[328]}
 ];
 let massSongsVisible=false;
+function isEasterVigil112(date){
+ const y=date.getFullYear(),a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;
+ const vigil=new Date(Date.UTC(y,Math.floor(n/31)-1,n%31));
+ return Date.UTC(y,date.getMonth(),date.getDate())===vigil.getTime();
+}
 function isMassDay(d){
  const date=new Date(Number(d.date.slice(0,4)),Number(d.date.slice(5,7))-1,d.day);
  const mm=date.getMonth()+1,day=date.getDate();
- return d.weekday==='주일'||(mm===1&&day===1)||(mm===12&&(day===24||day===25))||(mm===8&&day===15)||/부활.*(성야|밤미사|대축일)/.test(String(d.liturgy||'').replace(/\s+/g,''));
+ return d.weekday==='주일'||(mm===1&&day===1)||(mm===12&&(day===24||day===25))||(mm===8&&day===15)||isEasterVigil112(date)||/부활.*(성야|밤미사|대축일)/.test(String(d.liturgy||'').replace(/\s+/g,''));
 }
 function gloriaOmissionNote(d){
  const liturgy=d.liturgy||'';
@@ -2338,8 +2343,8 @@ function findVisibleScheduleDay(date){return monthlyData.days.find(d=>d.date===d
 function renderMonthList(){if(monthView==='mass'){renderMassSongList();return;}if(monthView==='funeral'||monthView==='holyhour'){renderSpecialSongs(monthView);return;}
  const now=new Date(); let days=monthlyData.days;
  if(monthView==='today'){days=(now.getFullYear()===monthlyData.year&&now.getMonth()+1===monthlyData.month)?days.filter(d=>d.day===now.getDate()):[]}
- if(monthView==='sunday')days=days.filter(d=>d.weekday==='주일');
- if((monthView==='all'||monthView==='sunday')&&now.getFullYear()===monthlyData.year&&now.getMonth()+1===monthlyData.month){days=upcomingScheduleDays();if(monthView==='sunday')days=days.filter(d=>d.weekday==='주일');}
+ if(monthView==='sunday')days=days.filter(isMassDay);
+ if((monthView==='all'||monthView==='sunday')&&now.getFullYear()===monthlyData.year&&now.getMonth()+1===monthlyData.month){days=upcomingScheduleDays();if(monthView==='sunday')days=days.filter(isMassDay);}
  monthList.innerHTML=(days.length?days.map(dayCard).join(''):'<div class="note">해당 날짜의 성가표가 없습니다.</div>');
 }
 function renderMonth(){renderTodayHighlight();renderMonthList();verifyPsalmAssets();refreshPsalmButtons();}
