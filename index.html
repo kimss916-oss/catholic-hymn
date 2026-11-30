@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.110-TEST">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.111-TEST">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -1026,6 +1026,11 @@ header p{color:#d6eae3 !important;}
 #monthList .month-card .song-grid .song-box .song-buttons > button.song-link{
   height:34px!important;
 }
+
+#monthList .mass-dual111 .mass-list-row{grid-template-columns:minmax(72px,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:6px}
+#monthList .mass-dual111 .mass-list-values{justify-content:center}
+#monthList .mass-dual111 .mass-head111{min-height:36px;text-align:center;background:transparent;padding-top:0;padding-bottom:0}
+#monthList .mass-dual111 .mass-head111 strong{font-size:13px}
 </style></head><body><div class="app">
 <header><h1>가톨릭 성가</h1><p>성가 검색 · 악보 보기 · 반주자용 오늘의 성가</p></header>
 <main>
@@ -1124,7 +1129,7 @@ header p{color:#d6eae3 !important;}
   </div>
   <div id="statsHistory" class="stats-history" style="display:none"></div>
 </div>
-<footer class="app-version-footer" aria-label="앱 버전">V3.23.110-TEST</footer>
+<footer class="app-version-footer" aria-label="앱 버전">V3.23.111-TEST</footer>
 </section>
 <section id="viewer" class="viewer">
 <div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button onclick="full();event.stopPropagation()">전체화면</button></div>
@@ -2189,7 +2194,7 @@ let massSongsVisible=false;
 function isMassDay(d){
  const date=new Date(Number(d.date.slice(0,4)),Number(d.date.slice(5,7))-1,d.day);
  const mm=date.getMonth()+1,day=date.getDate();
- return d.weekday==='주일'||(mm===12&&day===25)||(mm===8&&day===15)||/부활.*(성야|밤미사|대축일)/.test(d.liturgy||'');
+ return d.weekday==='주일'||(mm===1&&day===1)||(mm===12&&(day===24||day===25))||(mm===8&&day===15)||/부활.*(성야|밤미사|대축일)/.test(String(d.liturgy||'').replace(/\s+/g,''));
 }
 function gloriaOmissionNote(d){
  const liturgy=d.liturgy||'';
@@ -2295,6 +2300,13 @@ function renderSpecialSongs(type){
  }</div></div>`).join('')
  }</div></div>`;
 }
+function openStandaloneMassScore111(n, accompaniment){
+ if(accompaniment&&!accompMassAuthorized)return;
+ if(accompaniment&&!accompScoreByNumber[n])return;
+ accompMassOpen=accompaniment===true;
+ const seq=MASS_HYMN_MASTER.flatMap(e=>e.numbers||[]).filter(x=>hymns[x]&&(!accompaniment||accompScoreByNumber[x]));
+ openHymn(n,0,'schedule',seq);
+}
 function renderMassSongList(){
  const list=document.getElementById('monthList');if(!list)return;
  // 교중 미사 미사곡은 월별 주일 수와 무관하게 단일 고정 목록만 표시한다.
@@ -2303,11 +2315,12 @@ function renderMassSongList(){
  const seq=order.flatMap(key=>(entries[key]?.numbers||[]).filter(n=>hymns[n]));
  const rows=order.filter(key=>entries[key]).map(key=>{
   const item=entries[key],numbers=item.numbers||[];
-  const buttons=numbers.filter(n=>hymns[n]).map(n=>`<button class="song-link" onclick="openHymn(${n},0,'schedule',${JSON.stringify(seq)})">${n}</button>`).join('');
+  const buttons=numbers.filter(n=>hymns[n]).map(n=>`<button class="song-link" onclick="openStandaloneMassScore111(${n},false)">${n}</button>`).join('');
+  const accomp=accompMassAuthorized?`<div class="mass-list-values">${numbers.filter(n=>hymns[n]&&accompScoreByNumber[n]).map(n=>`<button class="song-link" onclick="openStandaloneMassScore111(${n},true)">${n}</button>`).join('')}</div>`:'';
   const note=!buttons?'지정곡 없음':'';
-  return `<div class="mass-list-row"><strong>${key}</strong><div class="mass-list-values">${buttons}${note?`<span class="mass-list-note">${note}</span>`:''}</div></div>`;
+  return `<div class="mass-list-row"><strong>${key}</strong><div class="mass-list-values">${buttons}${note?`<span class="mass-list-note">${note}</span>`:''}</div>${accomp}</div>`;
  }).join('');
- list.innerHTML='<p class="mass-info">'+massMasterNotice()+'</p>'+`<section class="mass-list-card"><div class="mass-list-title"><strong>교중 미사 미사곡</strong><small>미사곡 전용 목록 · 성가번호를 누르면 악보 열기</small></div>${rows}</section>`;
+ list.innerHTML='<p class="mass-info">'+massMasterNotice()+'</p>'+`<section class="mass-list-card ${accompMassAuthorized?'mass-dual111':''}"><div class="mass-list-title"><strong>교중 미사 미사곡</strong><small>미사곡 전용 목록 · 성가번호를 누르면 악보 열기</small></div>${accompMassAuthorized?'<div class="mass-list-row mass-head111"><span></span><strong>교중미사</strong><strong>반주용</strong></div>':''}${rows}</section>`;
 }
 function scheduleDayFromArchive(row,y,m){
  const raw=String(row.date||''); const day=Number(raw.split(/[-/]/).pop());
