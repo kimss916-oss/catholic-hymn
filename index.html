@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.112-TEST">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.113-TEST">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -1129,7 +1129,7 @@ header p{color:#d6eae3 !important;}
   </div>
   <div id="statsHistory" class="stats-history" style="display:none"></div>
 </div>
-<footer class="app-version-footer" aria-label="앱 버전">V3.23.112-TEST</footer>
+<footer class="app-version-footer" aria-label="앱 버전">V3.23.113-TEST</footer>
 </section>
 <section id="viewer" class="viewer">
 <div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button onclick="full();event.stopPropagation()">전체화면</button></div>
@@ -2199,7 +2199,7 @@ function isEasterVigil112(date){
 function isMassDay(d){
  const date=new Date(Number(d.date.slice(0,4)),Number(d.date.slice(5,7))-1,d.day);
  const mm=date.getMonth()+1,day=date.getDate();
- return d.weekday==='주일'||(mm===1&&day===1)||(mm===12&&(day===24||day===25))||(mm===8&&day===15)||isEasterVigil112(date)||/부활.*(성야|밤미사|대축일)/.test(String(d.liturgy||'').replace(/\s+/g,''));
+ return date.getDay()===0||d.weekday==='주일'||(mm===1&&day===1)||(mm===12&&(day===24||day===25))||(mm===8&&day===15)||isEasterVigil112(date)||/부활.*(성야|밤미사|대축일)/.test(String(d.liturgy||'').replace(/\s+/g,''));
 }
 function gloriaOmissionNote(d){
  const liturgy=d.liturgy||'';
@@ -2638,7 +2638,7 @@ function normalizeHymnRemoteDay(d,original){
     songs[key]=(hasRaw && !parsed.length && previous.length)?[...previous]:parsed;
     if(hasRaw&&!parsed.length)console.warn('[성가표] 유효하지 않은 성가번호, 기존 값 보존',date,key,raw);
   }
-  return {date,day:Number(d.day)||Number(date.slice(-2)),weekday:String(d.weekday||original?.weekday||''),
+  return {date,day:Number(d.day)||Number(date.slice(-2)),weekday:(()=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(date);return m?['주일','월','화','수','목','금','토'][new Date(Number(m[1]),Number(m[2])-1,Number(m[3])).getDay()]:String(d.weekday||original?.weekday||'');})(),
     liturgy:String(d.liturgy||original?.liturgy||''),songs,
     '봉헌텍스트':String(d.offertoryText??d['봉헌텍스트']??original?.['봉헌텍스트']??''),
     '비고':String(d.note??d['비고']??original?.['비고']??'')};
