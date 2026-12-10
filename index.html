@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.114-TEST">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.115-TEST">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -932,6 +932,11 @@ header p{color:#d6eae3 !important;}
 .hymn-edit-trigger{margin-left:auto;flex:0 0 auto;border:1px solid #08705b;border-radius:9px;background:#fff;color:#075c4e;padding:7px 12px;font-size:13px;font-weight:800;cursor:pointer}
 .hymn-edit-modal[hidden]{display:none!important}.hymn-edit-modal{position:fixed;inset:0;z-index:3000;background:rgba(15,23,42,.58);display:flex;align-items:center;justify-content:center;padding:16px}
 .hymn-edit-dialog{width:min(100%,460px);max-height:90vh;overflow:auto;border-radius:18px;background:white;padding:20px;box-shadow:0 15px 50px #0003}
+.hymn-edit-extras{margin:0 0 14px}
+.hymn-edit-extras button{padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155;text-align:left;cursor:pointer}
+.hymn-edit-extras button:disabled{opacity:.45;cursor:default}
+.hymn-edit-extra{margin:8px 0;padding:10px;border:1px solid #dbe3eb;border-radius:10px;background:#f8fafc}
+.hymn-edit-extra button{background:#fff}
 .hymn-edit-dialog h2{font-size:21px;margin:0 0 7px}.hymn-edit-dialog p{font-size:13px;color:#64748b;margin:0 0 15px}
 .hymn-edit-field{display:block;margin:10px 0;font-weight:800;font-size:14px}.hymn-edit-field input{display:block;width:100%;margin-top:5px;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:17px}
 .hymn-edit-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}.hymn-edit-actions button{padding:11px 17px;border-radius:10px;border:1px solid #cbd5e1;background:white;font-weight:800}.hymn-edit-actions button:disabled{background:#e2e8f0;color:#94a3b8}
@@ -1082,12 +1087,31 @@ header p{color:#d6eae3 !important;}
 <div id="todayHighlight"></div>
 <div class="view-filter"><button id="viewAll" onclick="setMonthView('all')">전체</button><button id="viewSunday" class="active" onclick="setMonthView('sunday')">주일·대축일</button><button id="viewFuneral" onclick="setMonthView('funeral')">장례</button><button id="viewHolyHour" onclick="setMonthView('holyhour')">성시간</button><button id="viewMass" onclick="setMonthView('mass')">미사곡</button></div>
 <div id="monthList" class="results"></div>
+<template id="hymnEditExtraTemplate">
+ <div class="hymn-edit-extra">
+  <label class="hymn-edit-field">항목명<input class="hymn-extra-label" maxlength="60" autocomplete="off" placeholder="예: 구유경배"></label>
+  <label class="hymn-edit-field">성가 번호<input class="hymn-extra-numbers" maxlength="200" autocomplete="off" placeholder="예: 98, 102, 100"></label>
+  <button type="button" onclick="this.closest('.hymn-edit-extra').remove()">이 항목 삭제</button>
+ </div>
+</template>
 <div id="hymnEditModal" class="hymn-edit-modal" hidden role="dialog" aria-modal="true" aria-labelledby="hymnEditTitle">
  <div class="hymn-edit-dialog"><h2 id="hymnEditTitle">성가표 개별 수정</h2><p id="hymnEditInfo"></p>
  <label class="hymn-edit-field">입당<input id="hymnEditEntrance" inputmode="text" autocomplete="off"></label>
+ <div class="hymn-edit-extras" data-after="entrance">
+  <div class="hymn-edit-extra-rows"></div>
+  <button type="button" disabled onclick="addHymnEditExtra(this.parentElement.dataset.after)">+ 입당 후 항목 추가</button>
+ </div>
  <label class="hymn-edit-field">봉헌<input id="hymnEditOffertory" inputmode="text" autocomplete="off"></label>
  <label class="hymn-edit-field">봉헌 비고 (선택)<input id="hymnEditOffertoryText" type="text" maxlength="300" placeholder="예: 2차봉헌" autocomplete="off"></label>
+ <div class="hymn-edit-extras" data-after="offertory">
+  <div class="hymn-edit-extra-rows"></div>
+  <button type="button" disabled onclick="addHymnEditExtra(this.parentElement.dataset.after)">+ 봉헌 후 항목 추가</button>
+ </div>
  <label class="hymn-edit-field">성체<input id="hymnEditCommunion" inputmode="text" autocomplete="off"></label>
+ <div class="hymn-edit-extras" data-after="communion">
+  <div class="hymn-edit-extra-rows"></div>
+  <button type="button" disabled onclick="addHymnEditExtra(this.parentElement.dataset.after)">+ 성체 후 항목 추가</button>
+ </div>
  <label class="hymn-edit-field">파견<input id="hymnEditRecessional" inputmode="text" autocomplete="off"></label>
  <label class="hymn-edit-field">비고<textarea id="hymnEditNote" rows="3" maxlength="1000"></textarea></label>
  <p>여러 곡은 쉼표로 구분합니다. 예: 210, 211<br>변경 내용은 해당 날짜에만 저장됩니다.</p><p id="hymnEditStatus" role="status" aria-live="polite"></p>
@@ -1129,7 +1153,7 @@ header p{color:#d6eae3 !important;}
   </div>
   <div id="statsHistory" class="stats-history" style="display:none"></div>
 </div>
-<footer class="app-version-footer" aria-label="앱 버전">V3.23.114-TEST</footer>
+<footer class="app-version-footer" aria-label="앱 버전">V3.23.115-TEST</footer>
 </section>
 <section id="viewer" class="viewer">
 <div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button onclick="full();event.stopPropagation()">전체화면</button></div>
@@ -1432,10 +1456,26 @@ pages.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{if(!viewer.classList.contains('open'))return;if(e.key==='ArrowRight'||e.key==='PageDown')turnPage(1);if(e.key==='ArrowLeft'||e.key==='PageUp')turnPage(-1);if(e.key==='Escape'&&!document.fullscreenElement){if(isHymnFullscreen()){viewer.classList.remove('fullscreen-mode');resetScoreZoom();showControls(false);syncFullscreenButton()}else back()}});
 
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&viewer.classList.contains('fullscreen-mode')){viewer.classList.remove('fullscreen-mode');resetScoreZoom();showControls(false);syncFullscreenButton();}});
+const HYMN_EXTRA_POSITIONS={'입당':'entrance','봉헌':'offertory','성체':'communion'};
+const HYMN_MAIN_ORDER=['입당','봉헌','성체','파견'];
+const HYMN_MASS_ORDER=['입당','자비송','대영광송','화답송','복음환호송','보편지향기도','봉헌','거룩하시도다','신앙의 신비여','아멘','주님의 기도','주님께 나라와 권능과','하느님의 어린양','성체','파견'];
+function hymnExtrasAfter(day,key){
+ const position=HYMN_EXTRA_POSITIONS[key];
+ return position?(day.extras||[]).filter(entry=>entry.after===position):[];
+}
+function hymnExtraScoreHandler(n,numbers){return `openHymn(${n},0,'schedule',[${numbers.join(',')}])`;}
+function hymnExtraSongMarkup(day,key,openScore=hymnExtraScoreHandler,layout='song-box'){
+ return hymnExtrasAfter(day,key).map(({label,numbers})=>{
+  const buttons=numbers.map(n=>`<button type="button" class="song-link" onclick="${openScore(n,numbers)}">${n}</button>`).join('');
+  const safeLabel=archiveEscape(label);
+  if(layout==='mass-list-row')return `<div class="mass-list-row"><strong>${safeLabel}</strong><div class="mass-list-values">${buttons}</div></div>`;
+  if(layout==='archive-slot')return `<div class="archive-slot"><small>${safeLabel}</small><div class="song-buttons">${buttons}</div></div>`;
+  return `<div class="${layout}"><b>${safeLabel}</b><div class="song-buttons">${buttons}</div></div>`;
+ }).join('');
+}
 let monthView='sunday';
 function songBoxes(d){
- const labels=['입당','봉헌','성체','파견'];
- return labels.map(k=>{let a=(d.songs[k]||[]);let seq=JSON.stringify(a);let buttons=a.map(n=>`<button class="song-link" onclick="openHymn(${n},0,'schedule',${seq})">${n}</button>`).join('');let extra=(k==='봉헌'&&d.봉헌텍스트)?`<span class="song-text">${d.봉헌텍스트}</span>`:'';let body=(buttons||extra)?`<div class="song-buttons">${buttons}${extra}</div>`:'<span class="empty-song">-</span>';return `<div class="song-box"><b>${k}</b>${body}</div>`}).join('');
+ return HYMN_MAIN_ORDER.map(k=>{let a=(d.songs[k]||[]);let seq=JSON.stringify(a);let buttons=a.map(n=>`<button class="song-link" onclick="openHymn(${n},0,'schedule',${seq})">${n}</button>`).join('');let extra=(k==='봉헌'&&d.봉헌텍스트)?`<span class="song-text">${archiveEscape(d.봉헌텍스트)}</span>`:'';let body=(buttons||extra)?`<div class="song-buttons">${buttons}${extra}</div>`:'<span class="empty-song">-</span>';return `<div class="song-box"><b>${k}</b>${body}</div>${hymnExtraSongMarkup(d,k)}`}).join('');
 }
 // V3.23.45: 11월 화답송 GitHub 자동 매핑 1차 검증 (등록/권한 관리 기능은 별도 구현)
 const PSALM_ASSETS={
@@ -2058,15 +2098,15 @@ function toggleFutureMass(date,mode){
 }
 function futureMassRows(d,mode){
  if(!mode)return '';
- const order=['입당','자비송','대영광송','화답송','복음환호송','보편지향기도','봉헌','거룩하시도다','신앙의 신비여','아멘','주님의 기도','주님께 나라와 권능과','하느님의 어린양','성체','파견'];
+ const order=HYMN_MASS_ORDER;
  const entries=massEntriesForDay(d);
  return `<div class="future-mass-rows">${order.map(k=>{
    const e=entries.find(x=>x.key===k);
    const numbers=e?(e.numbers||[]):((d.songs&&d.songs[k])||[]);
    if(!e&&!['입당','봉헌','성체','파견'].includes(k))return '';
    const buttons=k==='화답송'?`<span data-psalm-date="${d.date}">${psalmButton(d)}</span>`:numbers.map(n=>`<button class="song-link" onclick="openFutureMassHymn(${n},'${d.date}','${mode}')">${n}</button>`).join('');
-   const extra=k==='봉헌'&&d.봉헌텍스트?`<span class="song-text">${d.봉헌텍스트}</span>`:'';
-   return `<div class="mass-list-row"><strong>${k}</strong><div class="mass-list-values">${buttons}${extra||(!buttons?'<span class="mass-unavailable">-</span>':'')}</div></div>${k==='자비송'?gloriaOmissionNote(d):''}`;
+   const extra=k==='봉헌'&&d.봉헌텍스트?`<span class="song-text">${archiveEscape(d.봉헌텍스트)}</span>`:'';
+   return `<div class="mass-list-row"><strong>${k}</strong><div class="mass-list-values">${buttons}${extra||(!buttons?'<span class="mass-unavailable">-</span>':'')}</div></div>${hymnExtraSongMarkup(d,k,n=>`openFutureMassHymn(${n},'${d.date}','${mode}')`,'mass-list-row')}${k==='자비송'?gloriaOmissionNote(d):''}`;
  }).join('')}</div>`;
 }
 function openFutureMassHymn(n,date,mode){
@@ -2106,6 +2146,37 @@ async function refreshHymnEditAccess(){
  renderMonthList();renderTodayHighlight();
 }
 window.addEventListener('load',()=>{if(window.parent!==window)setTimeout(refreshHymnEditAccess,500);});
+function addHymnEditExtra(after,entry){
+ const rows=document.querySelector(`.hymn-edit-extras[data-after="${after}"] .hymn-edit-extra-rows`);
+ const row=document.getElementById('hymnEditExtraTemplate').content.firstElementChild.cloneNode(true);
+ const label=row.querySelector('.hymn-extra-label');
+ label.value=entry?.label||'';
+ row.querySelector('.hymn-extra-numbers').value=entry?.numbers.join(', ')||'';
+ rows.append(row);
+ if(!entry)label.focus();
+}
+function setHymnEditExtras(entries,enabled){
+ for(const el of document.querySelectorAll('.hymn-edit-extras')){
+  el.querySelector('.hymn-edit-extra-rows').replaceChildren();
+  el.querySelector('button').disabled=!enabled;
+ }
+ for(const entry of entries)addHymnEditExtra(entry.after,entry);
+}
+function readHymnEditExtras(){
+ const entries=[];
+ for(const row of document.querySelectorAll('.hymn-edit-extra')){
+  const label=row.querySelector('.hymn-extra-label').value.trim();
+  const raw=row.querySelector('.hymn-extra-numbers').value.trim();
+  if(!label&&!raw)continue;
+  const numbers=raw.split(/[,，]/).map(number=>number.trim());
+  if(!label||numbers.length>50||numbers.some(number=>!/^\d{1,3}$/.test(number)||!hymns[Number(number)])){
+   throw new Error('추가 항목의 이름과 성가 번호를 확인해 주세요. 번호는 쉼표로 구분해 주세요.');
+  }
+  entries.push({after:row.closest('.hymn-edit-extras').dataset.after,label,numbers:numbers.map(Number)});
+ }
+ if(entries.length>30)throw new Error('추가 항목은 최대 30개까지 저장할 수 있습니다.');
+ return entries;
+}
 function hymnEditStatus(message){document.getElementById('hymnEditStatus').textContent=message||'';}
 async function openHymnEdit(date){
  if(!hymnEditAllowed(date)||hymnEditLoading)return;
@@ -2115,6 +2186,7 @@ async function openHymnEdit(date){
  document.getElementById('hymnEditInfo').textContent='기존 성가표 조회 중…';
  document.getElementById('hymnEditSaveButton').disabled=true;
  hymnEditStatus('');
+ setHymnEditExtras([],false);
  try{
   const r=await hymnEditRequest('HYMN_EDIT_GET',{date});
   if(!r.ok||!r.row)throw new Error(r.message||'조회 실패');
@@ -2122,6 +2194,11 @@ async function openHymnEdit(date){
   const d=r.row;
   hymnEditExpected={ENTRANCE:d.ENTRANCE||'',OFFERTORY:d.OFFERTORY||'',OFFERTORY_TEXT:d.OFFERTORY_TEXT||'',COMMUNION:d.COMMUNION||'',RECESSIONAL:d.RECESSIONAL||'',NOTE:d.NOTE||''};
   for(const [id,key] of [['hymnEditEntrance','ENTRANCE'],['hymnEditOffertory','OFFERTORY'],['hymnEditOffertoryText','OFFERTORY_TEXT'],['hymnEditCommunion','COMMUNION'],['hymnEditRecessional','RECESSIONAL'],['hymnEditNote','NOTE']])document.getElementById(id).value=d[key]||'';
+  if(Object.prototype.hasOwnProperty.call(d,'EXTRA_HYMNS')){
+   hymnEditExpected.EXTRA_HYMNS=d.EXTRA_HYMNS||'';
+   hymnEditExpected.LITURGY=d.LITURGY||'';
+   setHymnEditExtras(normalizeHymnExtras(d.EXTRA_HYMNS),true);
+  }
   document.getElementById('hymnEditInfo').textContent=d.LITURGY||'';
   document.getElementById('hymnEditSaveButton').disabled=false;
  }catch(e){hymnEditStatus('조회 실패. 다시 시도해 주세요.');}
@@ -2135,6 +2212,10 @@ async function saveHymnEdit(){
  for(const [k,v] of Object.entries(changes))if(k!=='NOTE'&&k!=='OFFERTORY_TEXT'&&v.trim()&&!/^\d{1,3}(\s*,\s*\d{1,3})*$/.test(v.trim())){hymnEditStatus(k+' 성가번호를 쉼표로 구분해 입력해 주세요.');return;}
  if(changes.OFFERTORY_TEXT.length>300||/^[=+@-]/.test(changes.OFFERTORY_TEXT.trim())||/[\r\n]/.test(changes.OFFERTORY_TEXT)){hymnEditStatus('봉헌 비고 입력값을 확인해 주세요.');return;}
  if(changes.NOTE.length>1000||/^[=+@]/.test(changes.NOTE.trim())){hymnEditStatus('비고 입력값을 확인해 주세요.');return;}
+ if(Object.prototype.hasOwnProperty.call(hymnEditExpected,'EXTRA_HYMNS')){
+  try{changes.EXTRA_HYMNS=readHymnEditExtras();}
+  catch(error){hymnEditStatus(error.message);return;}
+ }
  if(!confirm(date+' 성가표를 저장하시겠습니까?'))return;
  hymnEditLoading=true;document.getElementById('hymnEditSaveButton').disabled=true;hymnEditStatus('저장 중…');
  try{
@@ -2147,7 +2228,7 @@ async function saveHymnEdit(){
   await loadHymnScheduleMonth(editYear,editMonth);
   if(!hymnScheduleLoaded.has(editKey)){closeHymnEdit();alert('저장은 완료되었으나 화면 갱신에 실패했습니다. 다시 열어 주세요.');return;}
   if(hymnEditCurrentDate===date){closeHymnEdit();alert(r.changed?'성가표가 저장되었습니다.':'변경된 내용이 없습니다.');}
- }catch(e){hymnEditStatus('저장 실패. 다시 시도해 주세요.');}
+ }catch(e){hymnEditStatus(e.message||'저장 실패. 다시 시도해 주세요.');}
  finally{hymnEditLoading=false;document.getElementById('hymnEditSaveButton').disabled=!hymnEditExpected;}
 }
 const NOTE_SCORES_105=[{id:'pater_noster',title:'Pater Noster',pattern:/pater\s*noster|빠떼르\s*노스떼르/i},{id:'salve_regina',title:'Salve Regina',pattern:/salve\s*regina|살베\s*레지나/i}];
@@ -2165,7 +2246,7 @@ function openNoteScore105(id,lang){
  document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';renderHymnPage();showControls(false);syncFullscreenButton();
 }
 function dayCard(d){
- const has=['입당','봉헌','성체','파견'].some(k=>(d.songs[k]||[]).length)||d.봉헌텍스트;
+ const has=['입당','봉헌','성체','파견'].some(k=>(d.songs[k]||[]).length)||d.봉헌텍스트||d.extras?.length;
  const sunday=isMassDay(d),mode=futureMassMode[d.date]||'';
  const edit=hymnEditAllowed(d.date)?`<button type="button" class="hymn-edit-trigger" onclick="openHymnEdit('${d.date}')">수정</button>`:'';
  const massActions=sunday?`<button class="${mode==='mass'?'active':''}" onclick="toggleFutureMass('${d.date}','mass')">${mode==='mass'?'미사곡 닫기':'미사곡 보기'}</button>${accompMassAuthorized?`<button class="${mode==='accomp'?'active':''}" onclick="toggleFutureMass('${d.date}','accomp')">${mode==='accomp'?'반주용 닫기':'반주용 미사곡'}</button>`:''}`:'';
@@ -2216,10 +2297,11 @@ function massEntriesForDay(d){
  return MASS_HYMN_MASTER.filter(e=>e.key!=='대영광송'||!(isPenitentialSunday&&!solemnity));
 }
 function dayHymnSequence(d,withMass){
- const base=(key)=>((d.songs&&d.songs[key])||[]).filter(n=>hymns[n]);
- if(!withMass)return ['입당','봉헌','성체','파견'].flatMap(base);
- const entries=massEntriesForDay(d), nums=(key)=>((entries.find(e=>e.key===key)||{}).numbers||[]).filter(n=>hymns[n]);
- return [...base('입당'),...nums('자비송'),...nums('대영광송'),...nums('화답송'),...nums('복음환호송'),...nums('보편지향기도'),...base('봉헌'),...nums('거룩하시도다'),...nums('신앙의 신비여'),...nums('아멘'),...nums('주님의 기도'),...nums('주님께 나라와 권능과'),...nums('하느님의 어린양'),...base('성체'),...base('파견')];
+ const entries=withMass?massEntriesForDay(d):[];
+ return (withMass?HYMN_MASS_ORDER:HYMN_MAIN_ORDER).flatMap(key=>{
+  const numbers=entries.find(entry=>entry.key===key)?.numbers||d.songs?.[key]||[];
+  return [...numbers,...hymnExtrasAfter(d,key).flatMap(entry=>entry.numbers)];
+ }).filter(n=>hymns[n]);
 }
 function openTodayMassHymn(n){
  const now=new Date(),d=monthlyData.days.find(x=>x.day===now.getDate());
@@ -2266,20 +2348,20 @@ function renderMassDetails(d){
 }
 function todayMassSongBoxes(d){
  const labels=['입당','봉헌','성체','파견'];
- return labels.map(k=>{const a=(d.songs[k]||[]);const buttons=a.map(n=>`<button class="song-link" onclick="openTodayMassHymn(${n})">${n}</button>`).join('');const extra=(k==='봉헌'&&d.봉헌텍스트)?`<span class="song-text">${d.봉헌텍스트}</span>`:'';return `<div class="song-box"><b>${k}</b>${buttons||extra?`<div class="song-buttons">${buttons}${extra}</div>`:'<span class="empty-song">-</span>'}</div>`}).join('');
+ return labels.map(k=>{const a=(d.songs[k]||[]);const buttons=a.map(n=>`<button class="song-link" onclick="openTodayMassHymn(${n})">${n}</button>`).join('');const extra=(k==='봉헌'&&d.봉헌텍스트)?`<span class="song-text">${archiveEscape(d.봉헌텍스트)}</span>`:'';return `<div class="song-box"><b>${k}</b>${buttons||extra?`<div class="song-buttons">${buttons}${extra}</div>`:'<span class="empty-song">-</span>'}</div>`}).join('');
 }
 function todayIntegratedSongBoxes(d){
  const massOn=isMassDay(d)&&(massSongsVisible||accompMassOpen);
  const entries=massOn?massEntriesForDay(d):[];
  const massKeys=new Set(entries.map(e=>e.key));
- const order=['입당','자비송','대영광송','화답송','복음환호송','보편지향기도','봉헌','거룩하시도다','신앙의 신비여','아멘','주님의 기도','주님께 나라와 권능과','하느님의 어린양','성체','파견'];
+ const order=HYMN_MASS_ORDER;
  return order.filter(k=>!massOn?(['입당','봉헌','성체','파견'].includes(k)||(k==='화답송'&&d.weekday==='주일')):(['입당','봉헌','성체','파견'].includes(k)||massKeys.has(k))).map(k=>{
   const mass=massKeys.has(k), entry=mass?entries.find(e=>e.key===k):null;
   const numbers=mass?(entry.numbers||[]):(d.songs[k]||[]);
   const buttons=numbers.map(n=>`<button class="song-link" onclick="openTodayMassHymn(${n})">${n}</button>`).join('');
-  const extra=(!mass&&k==='봉헌'&&d.봉헌텍스트)?`<span class="song-text">${d.봉헌텍스트}</span>`:'';
+  const extra=(!mass&&k==='봉헌'&&d.봉헌텍스트)?`<span class="song-text">${archiveEscape(d.봉헌텍스트)}</span>`:'';
   const pending=k==='화답송'?`<span data-psalm-date="${d.date}">${psalmButton(d)}</span>`:'';
-  return `<div class="song-box ${mass?'today-mass-row':'today-regular-row'}"><b class="${mass && k.length>=10?'long-mass-name':''}">${k}</b>${buttons||extra||pending?`<div class="song-buttons">${buttons}${extra}${pending}</div>`:'<span class="empty-song">-</span>'}</div>${massOn&&k==='자비송'?gloriaOmissionNote(d):''}`;
+  return `<div class="song-box ${mass?'today-mass-row':'today-regular-row'}"><b class="${mass && k.length>=10?'long-mass-name':''}">${k}</b>${buttons||extra||pending?`<div class="song-buttons">${buttons}${extra}${pending}</div>`:'<span class="empty-song">-</span>'}</div>${hymnExtraSongMarkup(d,k,hymnExtraScoreHandler,'song-box today-regular-row')}${massOn&&k==='자비송'?gloriaOmissionNote(d):''}`;
  }).join('');
 }
 function todayMarkup(d,preview=false){
@@ -2446,8 +2528,11 @@ function renderArchiveMonth(){
    <div class="archive-day-top"><strong>${archiveEscape(r.date)}</strong><span>${archiveEscape(r.liturgy)}</span></div>
    <div class="archive-songs">
     <div class="archive-slot"><small>입당</small><b>${songText(r.entrance)}</b></div>
+    ${hymnExtraSongMarkup(r,'입당',hymnExtraScoreHandler,'archive-slot')}
     <div class="archive-slot"><small>봉헌</small><b>${archiveOffertory(r.offertory,r.offertoryText)}</b></div>
+    ${hymnExtraSongMarkup(r,'봉헌',hymnExtraScoreHandler,'archive-slot')}
     <div class="archive-slot"><small>성체</small><b>${songText(r.communion)}</b></div>
+    ${hymnExtraSongMarkup(r,'성체',hymnExtraScoreHandler,'archive-slot')}
     <div class="archive-slot"><small>파견</small><b>${songText(r.recessional)}</b></div>
    </div>${hymnNoteMarkup(r.note)}</div>`).join('');
 }
@@ -2626,6 +2711,19 @@ function hymnScheduleRaw(d,key,english){
   if(d.songs && Object.prototype.hasOwnProperty.call(d.songs,key))return d.songs[key];
   return d[english];
 }
+function normalizeHymnExtras(value){
+ let entries=value;
+ if(typeof value==='string'){
+  try{entries=JSON.parse(value||'[]');}catch(_){return [];}
+ }
+ if(!Array.isArray(entries))return [];
+ return entries.flatMap(entry=>{
+  if(!entry||!Object.values(HYMN_EXTRA_POSITIONS).includes(entry.after)||typeof entry.label!=='string')return [];
+  const label=entry.label.trim();
+  const numbers=hymnScheduleNums(entry.numbers).filter(n=>hymns[n]);
+  return label&&numbers.length?[{after:entry.after,label,numbers}]:[];
+ });
+}
 function normalizeHymnRemoteDay(d,original){
   const date=String(d.date||'');
   const songs={};
@@ -2639,7 +2737,7 @@ function normalizeHymnRemoteDay(d,original){
     if(hasRaw&&!parsed.length)console.warn('[성가표] 유효하지 않은 성가번호, 기존 값 보존',date,key,raw);
   }
   return {date,day:Number(d.day)||Number(date.slice(-2)),weekday:(()=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(date);return m?['주일','월','화','수','목','금','토'][new Date(Number(m[1]),Number(m[2])-1,Number(m[3])).getDay()]:String(d.weekday||original?.weekday||'');})(),
-    liturgy:String(d.liturgy||original?.liturgy||''),songs,
+    liturgy:String(d.liturgy||original?.liturgy||''),songs,extras:normalizeHymnExtras(d.extras??original?.extras),
     '봉헌텍스트':String(d.offertoryText??d['봉헌텍스트']??original?.['봉헌텍스트']??''),
     '비고':String(d.note??d['비고']??original?.['비고']??'')};
 }
@@ -2660,7 +2758,7 @@ function applyHymnScheduleRemote(y,m,days){
       const parsed=normalizeHymnRemoteDay(d);
       return {date:parsed.date,weekday:parsed.weekday,liturgy:parsed.liturgy,
         entrance:parsed.songs['입당'].join(','),offertory:parsed.songs['봉헌'].join(','),
-        communion:parsed.songs['성체'].join(','),recessional:parsed.songs['파견'].join(','),offertoryText:parsed['봉헌텍스트'],note:parsed['비고']};
+        communion:parsed.songs['성체'].join(','),recessional:parsed.songs['파견'].join(','),offertoryText:parsed['봉헌텍스트'],note:parsed['비고'],extras:parsed.extras};
     })};
     const i=monthlyArchive.findIndex(p=>Number(p.year)===y&&Number(p.month)===m);
     if(i>=0)monthlyArchive[i]=pack;else monthlyArchive.push(pack);
