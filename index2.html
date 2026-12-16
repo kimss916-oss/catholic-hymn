@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.116-TEST">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.119-TEST">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -1153,13 +1153,17 @@ header p{color:#d6eae3 !important;}
   </div>
   <div id="statsHistory" class="stats-history" style="display:none"></div>
 </div>
-<footer class="app-version-footer" aria-label="앱 버전">V3.23.116-TEST</footer>
+<footer class="app-version-footer" aria-label="앱 버전">V3.23.119-TEST</footer>
 </section>
 <section id="viewer" class="viewer">
 <div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button onclick="full();event.stopPropagation()">전체화면</button></div>
 <div id="folderHelp" class="folder-help"></div>
 <div id="pages" class="page-stage"><img id="pageImage" alt="악보"><svg id="markupLayer" viewBox="0 0 10000 10000" aria-hidden="true" style="visibility:hidden"></svg></div>
-<button type="button" id="markupToggle" hidden>악보 표시</button>
+<div id="markupViews" role="group" aria-label="악보 보기" hidden>
+  <button type="button" id="markupOriginalView" aria-pressed="true">원본</button>
+  <button type="button" id="markupMineView" aria-pressed="false">내 표시</button>
+  <button type="button" id="markupToggle" aria-expanded="false" aria-controls="markupPanel">편집·공유</button>
+</div>
 <section id="markupPanel" aria-label="악보 표시" hidden>
   <div class="markup-row">
     <select id="markupMode" aria-label="볼 악보"><option value="original">원본 악보</option></select>
@@ -1169,9 +1173,22 @@ header p{color:#d6eae3 !important;}
     <button type="button" id="markupClose">닫기</button>
   </div>
   <div id="markupDraw" hidden>
-    <select id="markupAction" aria-label="색연필 또는 악상기호"><option value="ink">색연필</option></select>
+    <select id="markupAction" aria-label="악보 편집 도구"><option value="select">선택 · 이동</option><option value="ink">색연필</option><option value="group">기호 그리기</option></select>
     <select id="markupColor" aria-label="표시 색상"><option value="#bb2525">빨강</option><option value="#2559a8">파랑</option><option value="#18734b">초록</option><option value="#202020">검정</option></select>
-    <button type="button" id="markupUndo">이 페이지에서 실행 취소</button>
+    <button type="button" id="markupFinish" hidden>기호 완성</button>
+    <button type="button" id="markupForget" hidden>내 기호 삭제</button>
+    <button type="button" id="markupUndo">실행 취소</button>
+    <div id="markupSelection" hidden>
+      <select id="markupObjects" aria-label="편집할 표시"><option value="">이 페이지 표시 선택</option></select>
+      <div id="markupProperties" hidden>
+        <select id="markupReplace" aria-label="악상기호 바꾸기" hidden></select>
+        <label><span id="markupSizeLabel">크기</span> <input type="range" id="markupSize" min="25" max="225" step="5" value="100"><output id="markupSizeText" for="markupSize">100%</output></label>
+        <label id="markupWidthControl" hidden>길이 <input type="range" id="markupWidth" min="25" max="300" step="5" value="100"><output id="markupWidthText" for="markupWidth">100%</output></label>
+        <button type="button" id="markupRemember" hidden>내 기호로 등록</button>
+        <button type="button" id="markupDuplicate">복제</button>
+        <button type="button" id="markupDelete">삭제</button>
+      </div>
+    </div>
   </div>
   <div id="markupPublish" hidden>
     <button type="button" id="markupSave">내 표시 저장</button>
@@ -3113,10 +3130,15 @@ search=function(){if(favoriteTab==='mine'){renderFavoriteList();return;}return o
 window.addEventListener('load',()=>setTimeout(loadFavorites,650));
 </script>
 <style>
-#markupToggle,#markupPanel{position:absolute;right:12px;top:69px;z-index:35}
-#markupToggle,#markupPanel button,#markupPanel select,#markupPanel input{font:inherit;color:#194138;background:#fff;border:1px solid #b7cec4;border-radius:8px;padding:7px 9px}
+#markupViews,#markupPanel{position:absolute;right:12px;z-index:35}
+#markupViews{top:calc(59px + env(safe-area-inset-top));display:flex;gap:5px;font-size:14px}
+#markupViews button{min-height:36px;white-space:nowrap}
+#markupViews button[aria-pressed=true]{background:#075c4e;border-color:#075c4e;color:#fff}
+#markupPanel{top:calc(101px + env(safe-area-inset-top));max-height:calc(100% - 110px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto}
+.viewer.open:not(.fullscreen-mode):not(:fullscreen) #pages.markup-views-active{top:calc(99px + env(safe-area-inset-top))!important}
+#markupViews button,#markupPanel button,#markupPanel select,#markupPanel input{font:inherit;color:#194138;background:#fff;border:1px solid #b7cec4;border-radius:8px;padding:7px 9px}
 #markupPanel{box-sizing:border-box;max-width:min(390px,calc(100% - 24px));padding:10px;display:grid;gap:8px;background:#f6fbf8;border:1px solid #c6dbd1;border-radius:12px;box-shadow:0 3px 16px #16291d24;font-size:14px}
-#markupPanel[hidden],#markupToggle[hidden],#markupDraw[hidden],#markupPublish[hidden]{display:none!important}
+#markupPanel[hidden],#markupViews[hidden],#markupDraw[hidden],#markupPublish[hidden],#markupSelection[hidden],#markupProperties[hidden],#markupPanel [hidden]{display:none!important}
 #markupPanel .markup-row,#markupDraw,#markupPublish{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 #markupPanel button:disabled{opacity:.45}
 #markupPanel button[aria-pressed=true]{background:#075c4e;color:white}
@@ -3125,7 +3147,14 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
 #markupStatus{color:#365348;min-height:1.15em;margin:0;font-size:12px}
 #markupLayer{position:absolute;z-index:2;overflow:hidden;pointer-events:none;touch-action:none}
 #markupLayer[data-draw=true]{pointer-events:auto;cursor:crosshair}
-.viewer.fullscreen-mode:not(.controls-show) #markupToggle{display:none}
+#markupLayer[data-select=true]{cursor:grab}
+#markupLayer[data-select=true]:active{cursor:grabbing}
+#markupSelection{display:grid;gap:6px;flex:1 0 100%}
+#markupProperties{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#markupProperties label{display:flex;align-items:center;gap:5px}
+#markupProperties input[type=range]{width:90px;padding:0}
+#markupSizeText,#markupWidthText{min-width:3em}
+.viewer.fullscreen-mode:not(.controls-show) #markupViews{display:none}
 </style>
 <script>
 (() => {
@@ -3134,28 +3163,74 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
       new URLSearchParams(location.search).get('preview')==='1');
   const byId = id => document.getElementById(id);
   const layer = byId('markupLayer');
+  const views = byId('markupViews');
+  const originalView = byId('markupOriginalView'), mineView = byId('markupMineView');
   const toggle = byId('markupToggle');
   const panel = byId('markupPanel');
   const mode = byId('markupMode');
   const action = byId('markupAction');
-  const symbols = ['p','pp','f','ff','mf','mp','cresc.','dim.','rit.','a tempo','𝄐','𝄋','𝄌','𝄒'];
-  for (const symbol of symbols) action.add(new Option(symbol,symbol));
+  const symbols = ['p','pp','f','ff','mf','mp','cresc.','decresc.','dim.','hairpin-cresc','hairpin-decresc','rit.','a tempo','𝄐','𝄋','𝄌','𝄒','♯','♭','♮','>','•','—','𝄆','𝄇','D.C.','D.S.','Fine'];
+  const hairpins = new Set(['hairpin-cresc','hairpin-decresc']);
+  const symbolNames = {
+    'hairpin-cresc':'< 크레센도','hairpin-decresc':'> 데크레센도',
+    'cresc.':'cresc. 크레센도','decresc.':'decresc. 데크레센도','dim.':'dim. 디미누엔도',
+    '>':'> 악센트'
+  };
+  const symbolName=symbol=>symbolNames[symbol]||symbol;
+  const widthPicker=byId('markupWidth');
+  const objectMenu=byId('markupObjects'), replaceSymbol=byId('markupReplace');
+  const colorPicker=byId('markupColor'), sizePicker=byId('markupSize');
+  const presetKey='hymn-markup-custom-symbols-v1';
+  let presets=[];
+  try {
+    const stored=JSON.parse(localStorage.getItem(presetKey)||'[]');
+    if(Array.isArray(stored))presets=stored.filter(item=>item && typeof item.name==='string' &&
+      item.mark && ['ink','group'].includes(item.mark.kind)).slice(0,24);
+  }catch(_){}
+  const newId=()=>crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint32Array(4)),
+    part=>part.toString(16).padStart(8,'0')).join('');
+  function updateTools(){
+    action.querySelectorAll('optgroup').forEach(group=>group.remove());
+    const builtIn=document.createElement('optgroup');
+    builtIn.label='악상기호';
+    for(const symbol of symbols)builtIn.append(new Option(symbolName(symbol),symbol));
+    action.append(builtIn);
+    if(!presets.length)return;
+    const custom=document.createElement('optgroup');
+    custom.label='내 기호 · 이 기기';
+    presets.forEach(item=>custom.append(new Option(item.name,'preset:'+item.id)));
+    action.append(custom);
+  }
+  updateTools();
+  for (const symbol of symbols)replaceSymbol.add(new Option(symbolName(symbol),symbol));
   const colors = new Set(['#bb2525','#2559a8','#18734b','#202020']);
   const scores = new Map();
   const pending = new Map();
   let authorized = localPreview, availableScore = 0, selected = 'original', editing = false;
-  let stroke = null, layoutQueued = false, busy = false;
+  let stroke=null, groupDraft=null, drag=null, activeId='', layoutQueued=false, paintQueued=false;
+  let editTool='select', chooseDefault=true;
+
+  function updateViews(){
+    views.hidden=!availableScore;
+    pages.classList.toggle('markup-views-active',Boolean(availableScore));
+    originalView.setAttribute('aria-pressed',String(selected==='original'));
+    mineView.setAttribute('aria-pressed',String(selected==='mine'));
+    toggle.setAttribute('aria-expanded',String(!panel.hidden));
+  }
 
   function previewRequest(type, payload) {
     const {number} = payload;
     const key = 'hymn-markup-demo-1:' + number;
     const state = JSON.parse(localStorage.getItem(key)||'{"revision":0,"marks":[],"shared":[]}');
+    if ((type==='SAVE'||type==='PUBLISH') && payload.revision!==state.revision) {
+      throw new Error('이 브라우저의 다른 탭에서 표시가 바뀌었습니다. 내 표시를 다시 불러와 주세요.');
+    }
     if (type==='SAVE') {
       state.revision++;
       state.marks=payload.marks;
     }
     if (type==='PUBLISH') state.shared.unshift({
-      id:crypto.randomUUID(), title:payload.title, marks:state.marks, canWithdraw:true
+      id:newId(), title:payload.title, marks:state.marks, canWithdraw:true
     });
     if (type==='WITHDRAW') state.shared=state.shared.filter(item=>item.id!==payload.id);
     if (type!=='LOAD') localStorage.setItem(key,JSON.stringify(state));
@@ -3164,7 +3239,7 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
   function request(type, payload={}) {
     if (localPreview) return Promise.resolve().then(()=>previewRequest(type,payload));
     return new Promise((resolve,reject)=>{
-      const id=crypto.randomUUID();
+      const id=newId();
       const timer=setTimeout(()=>{
         pending.delete(id);
         reject(new Error('서버 응답이 늦습니다. 다시 시도해 주세요.'));
@@ -3191,23 +3266,31 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
       currentDisplayedHymn()===hymns[current] ? Number(current) : 0;
   }
   function stateFor(number=availableScore){
-    if(!scores.has(number))scores.set(number,{loaded:false,revision:0,marks:[],shared:[],dirty:false});
+    if(!scores.has(number))scores.set(number,{loaded:false,revision:0,marks:[],shared:[],dirty:false,undo:[],busy:false});
     return scores.get(number);
   }
   function status(text){byId('markupStatus').textContent=text;}
   function refresh(){
     const requested=authorized ? ordinaryScore() : 0;
+    let loadOnOpen=false;
     if(requested!==availableScore){
+      cancelPointer();
+      finishGroup(false);
       availableScore=requested;
-      selected='original'; editing=false; stroke=null; panel.hidden=true; status('');
+      const data=requested ? stateFor() : null;
+      selected=data?.marks.length?'mine':'original';
+      loadOnOpen=Boolean(data&&!data.busy);
+      chooseDefault=true;
+      editing=false; stroke=null; drag=null; activeId=''; panel.hidden=true; status('');
       byId('markupTitle').value='';
     }
-    toggle.hidden=!availableScore||!panel.hidden;
-    toggle.disabled=busy;
+    updateViews();
     paint();
+    if(loadOnOpen)apply('LOAD');
   }
   function updatePanel(){
-    const data=stateFor();
+    updateViews();
+    const data=stateFor(), busy=data.busy;
     const shared=data.shared.find(item=>item.id===selected);
     mode.replaceChildren(new Option('원본 악보','original'),new Option('내 표시','mine'),
       ...data.shared.map(item=>new Option('공유 · '+item.title,item.id)));
@@ -3224,38 +3307,126 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     byId('markupRelease').disabled=busy||data.dirty||!data.marks.length;
     byId('markupWithdraw').hidden=!shared?.canWithdraw;
     byId('markupWithdraw').disabled=busy;
-    byId('markupUndo').disabled=!data.marks.some(mark=>mark.page===currentPage);
+    byId('markupUndo').disabled=busy||(!data.undo.length&&!groupDraft?.strokes.length);
+    byId('markupFinish').hidden=action.value!=='group';
+    byId('markupFinish').disabled=busy||!groupDraft?.strokes.length;
+    byId('markupForget').hidden=!action.value.startsWith('preset:');
+    byId('markupForget').disabled=busy;
+    action.disabled=busy; colorPicker.disabled=busy;
     mode.disabled=busy;
+    updateSelection();
     paint();
+  }
+
+  function selectedMark(){
+    return stateFor().marks.find(mark=>mark.id===activeId && mark.page===currentPage);
+  }
+
+  function updateSelection(){
+    const selecting=editing && action.value==='select';
+    byId('markupSelection').hidden=!selecting;
+    if(!selecting)return;
+    const data=stateFor(), busy=data.busy;
+    const marks=data.marks.filter(mark=>mark.page===currentPage);
+    objectMenu.replaceChildren(new Option('이 페이지 표시 선택',''), ...marks.map((mark,i)=>
+      new Option((mark.kind==='symbol'?symbolName(mark.symbol):mark.kind==='group'?'그린 기호':'색연필')+' · '+(i+1),mark.id)));
+    const mark=selectedMark();
+    objectMenu.value=mark?.id||'';
+    objectMenu.disabled=busy||!marks.length;
+    byId('markupProperties').hidden=!mark;
+    if(!mark)return;
+    replaceSymbol.hidden=mark.kind!=='symbol';
+    replaceSymbol.disabled=busy;
+    if(mark.kind==='symbol')replaceSymbol.value=mark.symbol;
+    byId('markupRemember').hidden=mark.kind==='symbol';
+    byId('markupRemember').disabled=busy;
+    byId('markupDuplicate').disabled=busy;
+    byId('markupDelete').disabled=busy;
+    const hairpin=hairpins.has(mark.symbol);
+    byId('markupSizeLabel').textContent=hairpin?'높이':'크기';
+    byId('markupWidthControl').hidden=!hairpin;
+    widthPicker.value=mark.width||100;
+    widthPicker.disabled=busy;
+    byId('markupWidthText').value=widthPicker.value+'%';
+    sizePicker.value=mark.size||100;
+    sizePicker.disabled=busy;
+    byId('markupSizeText').value=sizePicker.value+'%';
+    colorPicker.value=mark.color;
+  }
+
+  function inkStrokes(mark){
+    return mark.kind==='group'?mark.strokes:[mark.points];
+  }
+
+  function inkBounds(mark){
+    const points=inkStrokes(mark).flat();
+    const xs=points.map(point=>point[0]), ys=points.map(point=>point[1]);
+    return {left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),bottom:Math.max(...ys)};
+  }
+
+  function svg(tag,attributes){
+    const node=document.createElementNS(layer.namespaceURI,tag);
+    for(const [key,value] of Object.entries(attributes))node.setAttribute(key,value);
+    return node;
   }
 
   function paint(){
     const data=availableScore ? stateFor() : null;
     const marks=selected==='mine' ? data?.marks : data?.shared.find(item=>item.id===selected)?.marks;
     layer.dataset.draw=String(Boolean(availableScore&&editing));
+    layer.dataset.select=String(editing&&action.value==='select');
     layer.replaceChildren();
     const ratio=pageImage.naturalWidth/pageImage.naturalHeight||1;
-    for (const mark of [...(marks||[]),...(stroke?[stroke.mark]:[])]) {
+    const draft=groupDraft?.strokes.length?[groupDraft]:[];
+    for(const mark of [...(marks||[]),...draft,...(stroke?[stroke.mark]:[])]){
       if(mark.page!==currentPage)continue;
-      const node=document.createElementNS(layer.namespaceURI,mark.kind==='ink'?'polyline':'text');
-      if(mark.kind==='ink'){
-        node.setAttribute('points',mark.points.map(([x,y])=>x+','+y/ratio).join(' '));
-        node.setAttribute('fill','none');
-        node.setAttribute('stroke',mark.color);
-        node.setAttribute('stroke-width','35');
-        node.setAttribute('stroke-linecap','round');
-        node.setAttribute('stroke-linejoin','round');
+      const group=svg('g',mark.id?{'data-mark-id':mark.id}:{});
+      const scale=(mark.size||100)/100;
+      if(hairpins.has(mark.symbol)){
+        const x=mark.x, y=mark.y/ratio;
+        const preview=editing&&action.value==='select'&&mark.id===activeId;
+        const length=850*(preview?Number(widthPicker.value):mark.width||100)/100;
+        const halfHeight=95*scale;
+        const left=mark.symbol==='hairpin-cresc'?x:x+length;
+        const right=left===x?x+length:x;
+        const line={points:`${right},${y-halfHeight} ${left},${y} ${right},${y+halfHeight}`,
+          fill:'none','stroke-linecap':'round','stroke-linejoin':'round'};
+        if(editing&&action.value==='select')group.append(svg('polyline',
+          {...line,stroke:'transparent','stroke-width':180,'pointer-events':'stroke'}));
+        group.append(svg('polyline',{...line,stroke:mark.color,'stroke-width':35}));
+      }else if(mark.kind==='symbol'){
+        const stamp=svg('text',{x:mark.x,y:mark.y/ratio,'font-size':320*scale,
+          'font-family':'Georgia, serif','font-style':'italic',fill:mark.color,
+          stroke:'transparent','stroke-width':105,'pointer-events':'all'});
+        stamp.textContent=mark.symbol;
+        group.append(stamp);
       }else{
-        node.setAttribute('x',mark.x); node.setAttribute('y',mark.y/ratio);
-        node.setAttribute('font-size','320');
-        node.setAttribute('font-family','Georgia, serif');
-        node.setAttribute('font-style','italic');
-        node.setAttribute('fill',mark.color);
-        node.textContent=mark.symbol;
+        const b=inkBounds(mark), x=(b.left+b.right)/2, y=(b.top+b.bottom)/2/ratio;
+        const drawing=svg('g',{transform:`translate(${x} ${y}) scale(${scale}) translate(${-x} ${-y})`});
+        for(const points of inkStrokes(mark)){
+          const line={points:points.map(([px,py])=>px+','+py/ratio).join(' '),
+            fill:'none','stroke-linecap':'round','stroke-linejoin':'round'};
+          if(mark.id&&editing&&action.value==='select')drawing.append(svg('polyline',
+            {...line,stroke:'transparent','stroke-width':180,'pointer-events':'stroke'}));
+          drawing.append(svg('polyline',{...line,stroke:mark.color,'stroke-width':35}));
+        }
+        group.append(drawing);
       }
-      layer.append(node);
+      layer.append(group);
+      if(editing&&mark.id&&mark.id===activeId&&action.value==='select'){
+        const bounds=group.getBBox(), pad=72;
+        layer.append(svg('rect',{x:bounds.x-pad,y:bounds.y-pad,width:bounds.width+2*pad,
+          height:bounds.height+2*pad,rx:42,fill:'none',stroke:'#075c4e','stroke-width':1.5,
+          'stroke-dasharray':'4 3','pointer-events':'none','vector-effect':'non-scaling-stroke'}));
+      }
     }
     align();
+  }
+
+  function queuePaint(){
+    if(paintQueued)return;
+    paintQueued=true;
+    requestAnimationFrame(()=>{paintQueued=false;paint();});
   }
   function align(){
     if(layoutQueued)return;
@@ -3279,98 +3450,297 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     const clamp=v=>Math.round(Math.max(0,Math.min(1,v))*10000);
     return [clamp((event.clientX-r.left)/r.width),clamp((event.clientY-r.top)/r.height)];
   }
-  function insert(mark) {
-    const data=stateFor();
-    if(data.marks.length>=180){status('표시가 180개에 도달했습니다. 필요 없는 표시를 지워 주세요.');return;}
-    data.marks.push(mark); data.dirty=true;
-    updatePanel();
+  function setDirty(data=stateFor()){
+    data.dirty=true;
     status('저장 전 변경사항이 있습니다.');
   }
+
+  function checkpoint(data=stateFor(), marks=data.marks){
+    data.undo.push(structuredClone(marks));
+    if(data.undo.length>20)data.undo.shift();
+  }
+
+  function insert(mark, refreshPanel=true){
+    const data=stateFor();
+    if(data.marks.length>=180){status('표시가 180개에 도달했습니다. 필요 없는 표시를 지워 주세요.');return false;}
+    checkpoint(data);
+    const id=newId();
+    data.marks.push({...mark,id});
+    activeId=id;
+    setDirty(data);
+    if(refreshPanel)updatePanel();
+    return true;
+  }
+
+  function finishGroup(refreshPanel=true){
+    if(!groupDraft?.strokes.length){groupDraft=null;return;}
+    const mark=groupDraft;
+    groupDraft=null;
+    if(!insert(mark,refreshPanel))groupDraft=mark;
+  }
+
+  function translated(mark,dx,dy){
+    const shift=(n,min,max)=>Math.max(-min,Math.min(10000-max,n));
+    if(mark.kind==='symbol')return {...mark,x:mark.x+shift(dx,mark.x,mark.x),y:mark.y+shift(dy,mark.y,mark.y)};
+    const b=inkBounds(mark);
+    const x=shift(dx,b.left,b.right), y=shift(dy,b.top,b.bottom);
+    const moved=inkStrokes(mark).map(points=>points.map(([px,py])=>[px+x,py+y]));
+    return mark.kind==='group'?{...mark,strokes:moved}:{...mark,points:moved[0]};
+  }
+
+  function updateObject(mark){
+    const data=stateFor(), index=data.marks.findIndex(item=>item.id===mark.id);
+    if(index<0)return;
+    checkpoint(data);
+    data.marks[index]=mark;
+    setDirty(data);
+    updatePanel();
+  }
+
   layer.addEventListener('pointerdown',event=>{
-    if(!editing || stroke || busy || event.button!==0){event.stopPropagation();return;}
-    event.preventDefault(); event.stopPropagation();
-    const [x,y]=point(event), color=byId('markupColor').value;
-    if(!colors.has(color))return;
-    if(action.value!=='ink'){
-      insert({kind:'symbol',page:currentPage,x,y,color,symbol:action.value});
+    if(!editing||stroke||drag||stateFor().busy||event.button!==0){event.stopPropagation();return;}
+    event.preventDefault();event.stopPropagation();
+    const [x,y]=point(event), tool=action.value, data=stateFor();
+    if(tool==='select'){
+      const id=event.target.closest('[data-mark-id]')?.dataset.markId||'';
+      activeId=id;
+      const mark=selectedMark();
+      if(mark){
+        drag={pointer:event.pointerId,start:[x,y],mark,before:data.marks.slice()};
+        layer.setPointerCapture(event.pointerId);
+      }
+      updatePanel();
       return;
     }
-    stroke={id:event.pointerId,mark:{kind:'ink',page:currentPage,color,points:[[x,y]]}};
+    if(data.marks.length>=180){status('표시가 180개에 도달했습니다. 필요 없는 표시를 지워 주세요.');return;}
+    const color=colorPicker.value;
+    if(!colors.has(color))return;
+    if(tool.startsWith('preset:')){
+      const preset=presets.find(item=>'preset:'+item.id===tool);
+      if(!preset)return;
+      const shape=structuredClone(preset.mark), b=inkBounds(shape);
+      insert(translated({...shape,page:currentPage,color},
+        Math.round(x-(b.left+b.right)/2),Math.round(y-(b.top+b.bottom)/2)));
+      return;
+    }
+    if(tool!=='ink'&&tool!=='group'){
+      if(symbols.includes(tool))insert({kind:'symbol',page:currentPage,x,y,color,symbol:tool});
+      return;
+    }
+    if(tool==='group'&&groupDraft?.strokes.length>=24){status('기호를 완성한 뒤 새 기호를 그려 주세요.');return;}
+    stroke={id:event.pointerId,tool,mark:{kind:'ink',page:currentPage,color:groupDraft?.color||color,points:[[x,y]]}};
     layer.setPointerCapture(event.pointerId);
   });
   layer.addEventListener('pointermove',event=>{
     if(!editing)return;
     event.stopPropagation();
+    if(drag?.pointer===event.pointerId){
+      const [x,y]=point(event), data=stateFor();
+      const index=data.marks.findIndex(mark=>mark.id===drag.mark.id);
+      if(index>=0)data.marks[index]=translated(drag.mark,x-drag.start[0],y-drag.start[1]);
+      queuePaint();
+      return;
+    }
     if(stroke?.id!==event.pointerId)return;
-    const previous=stroke.mark.points.at(-1);
-    const next=point(event);
+    const previous=stroke.mark.points.at(-1), next=point(event);
     if(stroke.mark.points.length>=360||Math.hypot(next[0]-previous[0],next[1]-previous[1])<18)return;
     stroke.mark.points.push(next);
-    paint();
+    queuePaint();
   });
   layer.addEventListener('pointerup',event=>{
     if(!editing)return;
     event.stopPropagation();
+    if(drag?.pointer===event.pointerId){
+      const [x,y]=point(event), data=stateFor();
+      const moved=translated(drag.mark,x-drag.start[0],y-drag.start[1]);
+      if(JSON.stringify(moved)!==JSON.stringify(drag.mark)){
+        checkpoint(data,drag.before);
+        data.marks=data.marks.map(mark=>mark.id===moved.id?moved:mark);
+        setDirty(data);
+      }else data.marks=drag.before;
+      drag=null;
+      updatePanel();
+      return;
+    }
     if(stroke?.id!==event.pointerId)return;
-    const mark=stroke.mark; stroke=null;
+    const {mark,tool}=stroke;stroke=null;
     if(mark.points.length===1)mark.points.push([mark.points[0][0]+(mark.points[0][0]<10000?1:-1),mark.points[0][1]]);
-    insert(mark);
+    if(tool==='ink'){insert(mark);return;}
+    groupDraft??={kind:'group',page:mark.page,color:mark.color,strokes:[]};
+    groupDraft.strokes.push(mark.points);
+    updatePanel();
+    status('획을 더 그리거나 ‘기호 완성’을 눌러 주세요.');
   });
+  function cancelPointer(){
+    if(drag){stateFor().marks=drag.before;drag=null;}
+    stroke=null;
+  }
   layer.addEventListener('pointercancel',event=>{
-    if(stroke?.id===event.pointerId){stroke=null;paint();}
+    if(stroke?.id===event.pointerId||drag?.pointer===event.pointerId){cancelPointer();paint();}
   });
 
   async function apply(type, extra={}){
-    if(busy||!availableScore)return;
+    if(!availableScore)return;
     const number=availableScore, data=stateFor();
-    busy=true;updatePanel();status('처리 중…');
+    if(data.busy)return;
+    data.busy=true;
+    updatePanel();status(type==='LOAD'?'내 표시 불러오는 중…':'처리 중…');
     try {
       const saved=await request(type,{number,...extra});
       const preserveDraft=type!=='SAVE'&&!extra.discardDraft&&data.dirty;
-      if(!preserveDraft){data.revision=saved.revision;data.marks=saved.marks;data.dirty=false;}
+      if(!preserveDraft){
+        data.revision=saved.revision;
+        data.marks=saved.marks.map(mark=>mark.id?mark:{...mark,id:newId()});
+        data.dirty=false;
+        if(type!=='SAVE')data.undo=[];
+      }
       data.loaded=true;data.shared=saved.shared;
       if(number===availableScore){
-        if(type==='WITHDRAW')selected='original';
+        if(type==='LOAD'&&chooseDefault)selected=data.marks.length?'mine':'original';
+        if(type==='WITHDRAW')selected=data.marks.length?'mine':'original';
         status(({LOAD:localPreview?'이 기기의 테스트 데이터입니다.':'',SAVE:'내 표시를 저장했습니다.',
           PUBLISH:localPreview?'테스트용으로 공유했습니다.':'마니피캇과 반주자에게 공유했습니다.',
           WITHDRAW:'공유를 내렸습니다.'})[type]);
       }
     }catch(error){if(number===availableScore)status(error.message);}
-    finally{busy=false;refresh();if(availableScore&&!panel.hidden)updatePanel();}
+    finally{
+      data.busy=false;
+      if(number===availableScore)updatePanel();
+    }
   }
   toggle.addEventListener('click',()=>{
-    panel.hidden=false;toggle.hidden=true;
+    if(!panel.hidden){
+      stopEditing();panel.hidden=true;refresh();return;
+    }
+    panel.hidden=false;
+    if(selected==='original')showVersion('mine');
     showControls(false);
     updatePanel();
-    apply('LOAD');
+    if(!stateFor().loaded)apply('LOAD');
   });
+  function stopEditing(){
+    cancelPointer();
+    finishGroup(false);
+    editing=false;
+    activeId='';
+  }
   byId('markupClose').addEventListener('click',()=>{
-    panel.hidden=true;editing=false;stroke=null;refresh();
+    stopEditing();panel.hidden=true;refresh();
   });
-  mode.addEventListener('change',()=>{
-    selected=mode.value;editing=false;stroke=null;status('');updatePanel();
+  function showVersion(version){
+    chooseDefault=false;
+    if(selected!==version)stopEditing();
+    selected=version;
+    if(!stateFor().busy)status('');
+    updatePanel();
+  }
+  originalView.addEventListener('click',()=>showVersion('original'));
+  mineView.addEventListener('click',()=>{
+    showVersion('mine');
+    if(!stateFor().loaded)apply('LOAD');
   });
-  byId('markupEdit').addEventListener('click',()=>{editing=!editing;stroke=null;updatePanel();});
+  mode.addEventListener('change',()=>showVersion(mode.value));
+  byId('markupEdit').addEventListener('click',()=>{
+    if(editing)stopEditing();
+    else {editing=true;action.value='select';editTool='select';}
+    updatePanel();
+  });
+  action.addEventListener('change',()=>{
+    cancelPointer();
+    if(editTool==='group')finishGroup(false);
+    editTool=action.value;
+    updatePanel();
+    if(action.value==='group')status('여러 획을 그린 뒤 ‘기호 완성’을 누르세요.');
+  });
+  objectMenu.addEventListener('change',()=>{activeId=objectMenu.value;updatePanel();});
+  byId('markupFinish').addEventListener('click',()=>{
+    finishGroup(false);action.value='select';editTool='select';updatePanel();
+  });
+  byId('markupForget').addEventListener('click',()=>{
+    const preset=presets.find(item=>'preset:'+item.id===action.value);
+    if(!preset||!confirm('‘'+preset.name+'’ 기호를 목록에서 삭제하시겠습니까?'))return;
+    const next=presets.filter(item=>item!==preset);
+    try{localStorage.setItem(presetKey,JSON.stringify(next));}
+    catch(_){status('내 기호 목록을 저장할 수 없습니다.');return;}
+    presets=next;updateTools();action.value='select';editTool='select';updatePanel();
+    status('내 기호 목록에서 삭제했습니다.');
+  });
+  sizePicker.addEventListener('input',()=>{byId('markupSizeText').value=sizePicker.value+'%';});
+  sizePicker.addEventListener('change',()=>{
+    const mark=selectedMark(),size=Number(sizePicker.value);
+    if(mark&&(mark.size||100)!==size)updateObject({...mark,size});
+  });
+  widthPicker.addEventListener('input',()=>{
+    byId('markupWidthText').value=widthPicker.value+'%';
+    queuePaint();
+  });
+  widthPicker.addEventListener('change',()=>{
+    const mark=selectedMark(),width=Number(widthPicker.value);
+    if(hairpins.has(mark?.symbol)&&(mark.width||100)!==width)updateObject({...mark,width});
+  });
+  replaceSymbol.addEventListener('change',()=>{
+    const mark=selectedMark(),symbol=replaceSymbol.value;
+    if(mark?.kind!=='symbol'||!symbols.includes(symbol)||mark.symbol===symbol)return;
+    const {width,...rest}=mark;
+    updateObject(hairpins.has(symbol)&&width!==undefined?{...rest,symbol,width}:{...rest,symbol});
+  });
+  colorPicker.addEventListener('change',()=>{
+    const mark=editing&&action.value==='select'?selectedMark():null;
+    if(mark&&colors.has(colorPicker.value))updateObject({...mark,color:colorPicker.value});
+  });
+  byId('markupDuplicate').addEventListener('click',()=>{
+    const mark=selectedMark();
+    if(mark)insert(translated(mark,180,180));
+  });
+  byId('markupDelete').addEventListener('click',()=>{
+    const mark=selectedMark();
+    if(!mark)return;
+    const data=stateFor();
+    checkpoint(data);
+    data.marks=data.marks.filter(item=>item.id!==mark.id);
+    activeId='';setDirty(data);updatePanel();
+  });
+  byId('markupRemember').addEventListener('click',()=>{
+    const mark=selectedMark();
+    if(!mark||mark.kind==='symbol')return;
+    if(presets.length>=24){status('이 기기에 내 기호를 최대 24개까지 등록할 수 있습니다.');return;}
+    const name=prompt('내 기호 이름을 입력해 주세요.','')?.trim();
+    if(!name)return;
+    if(name.length>30){status('기호 이름은 30자 이내로 입력해 주세요.');return;}
+    const {id,page,...shape}=structuredClone(mark);
+    const next=[...presets,{id:newId(),name,mark:shape}];
+    try{localStorage.setItem(presetKey,JSON.stringify(next));}
+    catch(_){status('이 기기에 내 기호를 저장할 수 없습니다.');return;}
+    presets=next;updateTools();action.value='select';editTool='select';
+    status('내 기호에 등록했습니다. 다른 성가에서도 사용할 수 있습니다.');
+  });
   byId('markupUndo').addEventListener('click',()=>{
-    const data=stateFor(), index=data.marks.findLastIndex(mark=>mark.page===currentPage);
-    if(index<0)return;
-    data.marks.splice(index,1);data.dirty=true;updatePanel();
-    status('저장 전 변경사항이 있습니다.');
+    const data=stateFor();
+    if(groupDraft?.strokes.length){
+      groupDraft.strokes.pop();
+      if(!groupDraft.strokes.length)groupDraft=null;
+      status('마지막 획을 되돌렸습니다.');
+      updatePanel();return;
+    }
+    if(!data.undo.length)return;
+    data.marks=data.undo.pop();activeId='';
+    setDirty(data);updatePanel();
   });
   byId('markupSave').addEventListener('click',()=>{
+    stopEditing();
     const {marks,revision}=stateFor();
     if(JSON.stringify(marks).length>40000){status('저장 용량을 초과했습니다. 표시를 줄여 주세요.');return;}
-    editing=false;stroke=null;apply('SAVE',{marks,revision});
+    apply('SAVE',{marks,revision});
   });
   byId('markupReload').addEventListener('click',()=>{
     if(!confirm('저장하지 않은 변경사항을 버리고 저장된 내 표시를 불러오시겠습니까?'))return;
-    editing=false;stroke=null;apply('LOAD',{discardDraft:true});
+    cancelPointer();groupDraft=null;editing=false;activeId='';apply('LOAD',{discardDraft:true});
   });
   byId('markupRelease').addEventListener('click',()=>{
     const title=byId('markupTitle').value.trim();
     if(!title){status('공유 악보 이름을 입력해 주세요.');return;}
     if(!confirm('저장된 내 표시를 마니피캇과 반주자에게 공유하시겠습니까?'))return;
-    editing=false;stroke=null;apply('PUBLISH',{title,revision:stateFor().revision});
+    stopEditing();apply('PUBLISH',{title,revision:stateFor().revision});
   });
   byId('markupWithdraw').addEventListener('click',()=>{
     if(confirm('이 공유 악보를 내리시겠습니까?'))apply('WITHDRAW',{id:selected});
@@ -3378,18 +3748,17 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
   byId('markupBack').addEventListener('click',()=>{turnPage(-1);});
   byId('markupNext').addEventListener('click',()=>{turnPage(1);});
   window.addEventListener('beforeunload',event=>{
-    if([...scores.values()].some(data=>data.dirty)){event.preventDefault();event.returnValue='';}
+    if(groupDraft?.strokes.length||[...scores.values()].some(data=>data.dirty)){event.preventDefault();event.returnValue='';}
   });
   pageImage.addEventListener('load',paint);
   pageImage.addEventListener('error',align);
   new ResizeObserver(align).observe(pages);
   new MutationObserver(refresh).observe(viewer,{attributes:true,attributeFilter:['class']});
   window.refreshHymnMarkup=()=>{
-    stroke=null;refresh();
+    cancelPointer();finishGroup(false);activeId='';refresh();
     if(availableScore&&!panel.hidden)updatePanel();
   };
   window.alignHymnMarkup=align;
-  if(localPreview)toggle.textContent='악보 표시 · 테스트';
   if(!localPreview&&window.parent!==window)request('ACCESS').then(result=>{
     authorized=result.allowed===true;refresh();
   }).catch(()=>{});
