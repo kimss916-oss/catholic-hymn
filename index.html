@@ -1177,6 +1177,26 @@ header p{color:#d6eae3 !important;}
   display: flex;
 }
 
+#viewer .toolbar:has(#scoreOfficialAudio:not([hidden])) {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 6px;
+}
+#scoreOfficialAudio:not([hidden]) {
+  display: inline-grid; place-items: center; min-height: 38px; padding: 5px 7px;
+  border-radius: 9px; background: #285b50; color: #fff; font: 650 12px system-ui, sans-serif;
+  text-decoration: none; white-space: nowrap;
+}
+#scorePlayer .score-control-grid {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 3px 5px;
+}
+#scorePlayer .score-commands { gap: 3px; margin: 0; }
+#scorePlayer button:not(#scorePlay):disabled { opacity: .65; }
+#scorePlayer #scoreSaveExplanation:not(:empty) { margin-top: 3px; }
+#scoreSaveExplanation:empty { display: none; }
+#scorePlayer .score-tempo-reference { display:flex; flex-wrap:wrap; gap: 2px 12px; }
+#scorePlayer .score-tempo-reference > div { display: inline-flex; align-items: baseline; gap: 4px; }
+#scorePlayer #scoreAudioInfo { display: inline; margin-right: 6px; }
+#scorePlayer #scoreAudioInfo:not([hidden]) + .score-tempo-reference { display: inline-flex; }
 </style>
 </head><body><div class="app">
 <header><h1>가톨릭 성가</h1><p>성가 검색 · 악보 보기 · 반주자용 오늘의 성가</p></header>
@@ -1298,7 +1318,7 @@ header p{color:#d6eae3 !important;}
 <footer class="app-version-footer" aria-label="앱 버전">V3.23.115-TEST</footer>
 </section>
 <section id="viewer" class="viewer">
-<div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button type="button" id="scoreListen" aria-expanded="false" aria-controls="scorePlayer" hidden>♪ 음 듣기</button><button onclick="full();event.stopPropagation()">전체화면</button></div>
+<div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button type="button" id="scoreListen" aria-expanded="false" aria-controls="scorePlayer" hidden>♪ 음 듣기</button><a id="scoreOfficialAudio" target="_blank" rel="noopener" hidden>굿뉴스 음원</a><button onclick="full();event.stopPropagation()">전체화면</button></div>
 <div id="folderHelp" class="folder-help"></div>
 <div id="pages" class="page-stage"><img id="pageImage" alt="악보"></div>
 <section id="scorePlayer" aria-label="악보 음 듣기" hidden>
@@ -1318,6 +1338,7 @@ header p{color:#d6eae3 !important;}
       <div><dt id="scoreReferenceLabel"></dt><dd id="scoreReferenceTempo" class="score-tempo-value"></dd></div>
       <div id="scoreSharedRow" hidden><dt>공용 기본</dt><dd id="scoreSharedTempo" class="score-tempo-value"></dd></div>
     </dl>
+    <div class="score-control-grid">
     <div class="score-choices">
       <label>파트 <select id="scorePart"></select></label>
       <label id="scoreSectionLabel">구간 <select id="scoreSection"></select></label>
@@ -1333,8 +1354,9 @@ header p{color:#d6eae3 !important;}
     </div>
     <div class="score-tempo-save-row">
       <button type="button" id="scoreSaveTempo" aria-describedby="scoreSaveExplanation" disabled>공용 저장</button>
-      <p id="scoreSaveExplanation" role="status"></p>
     </div>
+    </div>
+    <p id="scoreSaveExplanation" role="status"></p>
   </div>
   <p id="scoreAudioError" role="status" hidden></p>
 </section>
@@ -3303,6 +3325,25 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
   let scoreView = 0;
   let messageSequence = 0;
   let bpm = 0;
+  const tempoCache = new Map();
+  const storagePrefix = 'pungmu-score-tempo-v1:';
+  let hasTempo = false;
+  function readCachedTempo(key) {
+    if (tempoCache.has(key)) return tempoCache.get(key);
+    try {
+      const item = JSON.parse(localStorage.getItem(storagePrefix + key));
+      if (item && Number.isInteger(item.bpm) && item.bpm >= 30 && item.bpm <= 220 &&
+          Number.isSafeInteger(item.revision) && item.revision >= 0) return item;
+    } catch (_) {}
+    return null;
+  }
+  function cacheTempo(key, value) {
+    tempoCache.set(key, value);
+    try {
+      if (value.bpm === null) localStorage.removeItem(storagePrefix + key);
+      else localStorage.setItem(storagePrefix + key, JSON.stringify(value));
+    } catch (_) {}
+  }
   let shared = {bpm: null, revision: 0};
   let canSave = false;
   let tempoConnection = 'loading';
@@ -3349,13 +3390,21 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
 
   function updateTempo() {
     const reference = score.tempoSource === 'score' ? '악보 기준' : '연습 기준';
-    showTempo(speed, score.beatUnit, bpm, '현재 빠르기');
+    if (hasTempo) showTempo(speed, score.beatUnit, bpm, '현재 빠르기');
+    else {
+      tempoNotation.delete(speed);
+      speed.textContent = '확인 중';
+    }
+    play.disabled = !hasTempo;
+    control('scoreRestart').disabled = !hasTempo;
+    control('scoreFirstTone').disabled = !hasTempo;
+    control('scoreDefault').disabled = !hasTempo;
     showTempo(control('scoreReferenceTempo'), score.beatUnit, score.beatBpm, reference);
     control('scoreReferenceLabel').textContent = reference;
     control('scoreSharedRow').hidden = shared.bpm === null;
     if (shared.bpm !== null) showTempo(control('scoreSharedTempo'), score.beatUnit, shared.bpm, '공용 기본');
-    control('scoreSlower').disabled = bpm <= minimumBpm;
-    control('scoreFaster').disabled = bpm >= maximumBpm;
+    control('scoreSlower').disabled = !hasTempo || bpm <= minimumBpm;
+    control('scoreFaster').disabled = !hasTempo || bpm >= maximumBpm;
     saveTempo.disabled = !canSave || saving || bpm === shared.bpm;
     const needsConnection = {
       standalone: '풍무동성당 앱에서 관리자·반주자로 로그인하면 저장할 수 있습니다.',
@@ -3406,6 +3455,8 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
 
   function applyShared(result) {
     shared = {bpm: result.bpm, revision: result.revision};
+    cacheTempo(scoreKey, shared);
+    hasTempo = true;
     canSave = result.canSave === true;
   }
   async function loadTempo(key) {
@@ -3417,11 +3468,15 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
       if (!result.ok) throw new Error('공용 빠르기 조회 실패');
       tempoConnection = 'ready';
       applyShared(result);
-      if (personalChanged) updateTempo();
+      if (personalChanged || active) updateTempo();
       else changeTempo(defaultBpm());
     } catch (_) {
       if (view !== scoreView) return;
       tempoConnection = 'offline';
+      if (!hasTempo) {
+        hasTempo = true;
+        bpm = defaultBpm();
+      }
       updateTempo();
     }
   }
@@ -3433,7 +3488,10 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     updateTempo();
     try {
       const result = await tempoRequest('SAVE', {key, bpm, revision:shared.revision});
-      if (scoreView !== view) return;
+      if (scoreView !== view) {
+        if (result.ok || result.conflict) cacheTempo(key, {bpm: result.bpm, revision: result.revision});
+        return;
+      }
       if (result.ok || result.conflict) applyShared(result);
       else if (result.canSave === false) canSave = false;
       if (result.ok) {
@@ -3578,11 +3636,18 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
       try { return decodeURIComponent(hymn.pages[0]) === psalmFile ? 'psalm-christmas-night-common' : ''; }
       catch (_) { return null; }
     }
-    const first = /^hymns\/(105|200)_1\.webp$/.exec(hymn.pages[0]);
-    return first ? first[1] : '';
+    const first = /^hymns\/(\d+)_1\.webp$/.exec(hymn.pages[0]);
+    return first && Object.hasOwn(scores, first[1]) ? first[1] : '';
   }
   window.refreshScoreAudio = (hymn, psalm) => {
     const next = (hymn && scoreFor(hymn, psalm)) || '';
+    const first = hymn && !psalm && /^hymns\/(\d+)_1\.webp$/.exec(hymn.pages[0]);
+    const official = control('scoreOfficialAudio');
+    const number = first ? Number(first[1]) : 0;
+    official.hidden = Boolean(next) || number < 1 || number > 528;
+    if (!official.hidden) official.href =
+      'https://maria.catholic.or.kr/sungga/search/sungga_view.asp?ctxtIndex=' + number;
+    else official.removeAttribute('href');
     if (next === scoreKey) return;
     stop();
     scoreView++;
@@ -3595,12 +3660,14 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
       ...score.parts.map(voice => new Option(voice.name, voice.id)));
     section.replaceChildren(...score.sections.map((item, index) => new Option(item.name, String(index))));
     control('scoreSectionLabel').hidden = score.sections.length === 1;
-    shared = {bpm: null, revision: 0};
+    const remembered = readCachedTempo(scoreKey);
+    shared = remembered ?? {bpm: null, revision: 0};
     canSave = false;
     tempoConnection = window.parent === window ? 'standalone' : 'loading';
+    hasTempo = Boolean(remembered) || tempoConnection === 'standalone';
     saving = false;
     personalChanged = false;
-    bpm = score.beatBpm;
+    bpm = defaultBpm();
     updateTempo();
     reset();
     void loadTempo(scoreKey);
@@ -3639,6 +3706,5 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
   });
   refs.forEach(ref => resize.observe(ref));
 })();
-
 </script>
 </body></html>
