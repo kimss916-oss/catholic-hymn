@@ -3636,7 +3636,8 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
       catch (_) { return null; }
     }
     const first = /^hymns\/(\d+)_1\.webp$/.exec(hymn.pages[0]);
-    return first && Object.hasOwn(scores, first[1]) ? first[1] : '';
+    const key = first ? String(Number(first[1])) : '';
+    return Object.hasOwn(scores, key) ? key : '';
   }
   window.refreshScoreAudio = (hymn, psalm) => {
     const next = (hymn && scoreFor(hymn, psalm)) || '';
