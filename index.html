@@ -1036,7 +1036,149 @@ header p{color:#d6eae3 !important;}
 #monthList .mass-dual111 .mass-list-values{justify-content:center}
 #monthList .mass-dual111 .mass-head111{min-height:36px;text-align:center;background:transparent;padding-top:0;padding-bottom:0}
 #monthList .mass-dual111 .mass-head111 strong{font-size:13px}
-</style></head><body><div class="app">
+</style><style>
+#viewer .toolbar:has(#scoreListen:not([hidden])) {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 6px;
+}
+#viewer .toolbar #scoreListen { background: #285b50; min-height: 38px; padding: 5px 8px; }
+#viewer { --audio-height: 0px; --audio-bottom: max(4px, env(safe-area-inset-bottom)); }
+#viewer.open:not(.schedule-mode):not(.fullscreen-mode):not(:fullscreen) { --audio-bottom: 82px; }
+@media(max-width:650px) {
+  #viewer.open:not(.schedule-mode):not(.fullscreen-mode):not(:fullscreen) { --audio-bottom: 76px; }
+}
+#viewer.open.audio-docked .page-stage {
+  bottom: calc(var(--audio-bottom) + var(--audio-height) + 4px)!important;
+}
+#viewer.open.audio-docked .page-indicator {
+  bottom: calc(var(--audio-bottom) + var(--audio-height) + 5px);
+}
+#viewer.open.audio-docked.fullscreen-mode.controls-show:not(.schedule-mode), 
+#viewer.open.audio-docked:fullscreen.controls-show:not(.schedule-mode) {
+  --audio-bottom: max(70px, calc(62px + env(safe-area-inset-bottom)));
+}
+#scorePlayer {
+  position: absolute;
+  z-index: 42;
+  right: max(8px, env(safe-area-inset-right));
+  left: max(8px, env(safe-area-inset-left));
+  bottom: var(--audio-bottom);
+  max-width: 420px;
+  margin-inline: auto;
+  padding: 2px 6px;
+  border: 1px solid #bfd5cb;
+  border-radius: 10px;
+  background: #fff;
+  color: #23382f;
+}
+#scorePlayer[hidden], #scoreListen[hidden], #scorePlayer [hidden] { display: none!important; }
+#scorePlayer .score-strip { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.score-current-tempo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.score-current-tempo > span { font-size: 12px; }
+.score-tempo-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .26em;
+  font: 750 16px system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#scoreSpeed { font-size: 19px; color: #1e5746; }
+.score-beat { font-family: "Segoe UI Symbol", "Apple Symbols", system-ui, sans-serif; font-weight: 500; }
+.score-beat-dot { margin-inline-start: .09em; }
+.score-tempo-reference { display: grid; gap: 2px; margin-block: 4px 8px; }
+.score-tempo-reference div { display: grid; grid-template-columns: minmax(75px, 1fr) minmax(0, 1fr); align-items: baseline; }
+.score-tempo-reference dt { font-size: 13px; }
+.score-tempo-reference dd { margin: 0; }
+.score-tempo-spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#scoreSettings { max-height: min(40vh, 220px); overflow: auto; padding-top: 4px; }
+#scorePlayer label { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 13px; }
+#scorePlayer label select { min-width: 0; max-width: 100%; }
+.score-choices { display: flex; flex-wrap: wrap; gap: 4px 7px; align-items: center; }
+.score-tempo-save-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 7px; }
+#scoreSaveExplanation { margin: 0; font-size: 12px; color: #486256; }
+#scoreSaveTempo:disabled { opacity: .63; }
+#scoreSettings > .score-commands { margin-block: 3px; }
+.score-tempo-reference { margin-block: 2px 4px; }
+#scorePlayer select, #scorePlayer button {
+  min-height: 32px;
+  border: 1px solid #bfd5cb;
+  border-radius: 8px;
+  background: #fff;
+  color: #285b50;
+  font: 650 13px system-ui, sans-serif;
+  padding: 2px 7px;
+}
+#scorePlayer #scorePlay { background: #285b50; color: #fff; }
+#scorePlayer .score-commands { display: flex; flex-wrap: wrap; gap: 5px; margin-block: 4px; }
+#scorePlayer #scoreAudioInfo, #scorePlayer #scoreAudioError { font-size: 13px; margin: 4px 0; }
+#scorePlayer #scoreAudioError { color: #6a3329; }
+#scorePlayer progress { width: 100%; height: 3px; display: block; margin: 2px 0 1px; accent-color: #285b50; }
+#scorePilotLinks { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px; }
+#scorePilotLinks button { min-height: 42px; background: #eff6f2; border: 1px solid #bfd5cb; border-radius: 7px; padding: 6px 10px; color: #285b50; font-weight: 650; }
+
+#scoreMarkupDock {
+  position: absolute;
+  z-index: 36;
+  right: max(8px, env(safe-area-inset-right));
+  left: max(8px, env(safe-area-inset-left));
+  top: var(--score-toolbar-height, 62px);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+#scoreMarkupDock #markupViews, #scoreMarkupDock #markupPanel {
+  position: static;
+  box-shadow: none;
+}
+#scoreMarkupDock #markupViews {
+  padding: 2px 4px;
+  border: 1px solid #d7e8df;
+  border-radius: 8px;
+  background: #fff;
+}
+#scoreMarkupDock #markupViews button, #scoreMarkupDock #markupPanel button,
+#scoreMarkupDock #markupPanel select {
+  min-height: 32px;
+  font-size: 13px;
+  padding: 2px 6px;
+}
+#scoreMarkupDock #markupPanel {
+  width: min(540px, 100%);
+  max-width: 100%;
+  padding: 4px 6px;
+  gap: 3px;
+  max-height: min(27dvh, 190px);
+  overflow: auto;
+}
+#scoreMarkupDock #markupStatus:empty { display: none; }
+#viewer.open.markup-docked #pages.page-stage {
+  top: calc(var(--score-toolbar-height, 62px) + var(--score-markup-height, 0px) + 3px)!important;
+}
+#viewer:fullscreen:not(.controls-show) #scoreMarkupDock #markupViews { display: none; }
+@media (max-height: 460px) {
+  #scoreMarkupDock #markupPanel { max-height: 24dvh; }
+  #scoreSettings { max-height: 25dvh; }
+}
+#viewer #scoreMarkupDock:has(#markupPanel:not([hidden])) #markupViews:not([hidden]) {
+  display: flex;
+}
+
+</style>
+</head><body><div class="app">
 <header><h1>가톨릭 성가</h1><p>성가 검색 · 악보 보기 · 반주자용 오늘의 성가</p></header>
 <main>
 <section id="home" class="home">
@@ -1156,9 +1298,46 @@ header p{color:#d6eae3 !important;}
 <footer class="app-version-footer" aria-label="앱 버전">V3.23.115-TEST</footer>
 </section>
 <section id="viewer" class="viewer">
-<div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button onclick="full();event.stopPropagation()">전체화면</button></div>
+<div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button type="button" id="scoreListen" aria-expanded="false" aria-controls="scorePlayer" hidden>♪ 음 듣기</button><button onclick="full();event.stopPropagation()">전체화면</button></div>
 <div id="folderHelp" class="folder-help"></div>
 <div id="pages" class="page-stage"><img id="pageImage" alt="악보"></div>
+<section id="scorePlayer" aria-label="악보 음 듣기" hidden>
+  <div class="score-strip">
+    <button type="button" id="scorePlay">재생</button>
+    <div class="score-current-tempo">
+      <span aria-hidden="true">현재</span>
+      <output id="scoreSpeed" class="score-tempo-value" aria-live="polite" aria-atomic="true"></output>
+    </div>
+    <button type="button" id="scoreOptions" aria-expanded="false" aria-controls="scoreSettings">설정</button>
+    <button type="button" id="scoreAudioClose" aria-label="재생기 숨기기">숨기기</button>
+  </div>
+  <progress id="scoreProgress" aria-label="재생 진행률" max="1" value="0"></progress>
+  <div id="scoreSettings" hidden>
+    <p id="scoreAudioInfo" hidden></p>
+    <dl class="score-tempo-reference">
+      <div><dt id="scoreReferenceLabel"></dt><dd id="scoreReferenceTempo" class="score-tempo-value"></dd></div>
+      <div id="scoreSharedRow" hidden><dt>공용 기본</dt><dd id="scoreSharedTempo" class="score-tempo-value"></dd></div>
+    </dl>
+    <div class="score-choices">
+      <label>파트 <select id="scorePart"></select></label>
+      <label id="scoreSectionLabel">구간 <select id="scoreSection"></select></label>
+    </div>
+    <div class="score-commands" role="group" aria-label="빠르기">
+      <button type="button" id="scoreSlower">느리게</button>
+      <button type="button" id="scoreDefault">기본</button>
+      <button type="button" id="scoreFaster">빠르게</button>
+    </div>
+    <div class="score-commands">
+      <button type="button" id="scoreRestart">처음부터</button>
+      <button type="button" id="scoreFirstTone">시작음</button>
+    </div>
+    <div class="score-tempo-save-row">
+      <button type="button" id="scoreSaveTempo" aria-describedby="scoreSaveExplanation" disabled>공용 저장</button>
+      <p id="scoreSaveExplanation" role="status"></p>
+    </div>
+  </div>
+  <p id="scoreAudioError" role="status" hidden></p>
+</section>
 <div id="pageIndicator" class="page-indicator"></div>
 <div class="nav"><button onclick="moveHymn(-1);event.stopPropagation()">◀ 이전 성가</button><button onclick="moveHymn(1);event.stopPropagation()">다음 성가 ▶</button></div>
 </section>
@@ -1265,6 +1444,7 @@ function renderHymnPage(){
  imageErrorShown=false; folderHelp.classList.remove('show'); pageImage.style.display='block';
  pageImage.alt=activePsalmScore?`${activePsalmScore.title} ${currentPage+1}페이지`:`${current}번 성가 ${currentPage+1}페이지`;
  pageImage.src=getHymnSrc(h.pages[currentPage]);
+ window.refreshScoreAudio?.(h, activePsalmScore);
  pageIndicator.textContent=`${currentPage+1} / ${h.pages.length}`;
  vtitle.textContent=activePsalmScore?`${h.title} · ${currentPage+1}/${h.pages.length}`:`${current}번 ${h.title||''}  ·  ${currentPage+1}/${h.pages.length}`;
 }
@@ -1298,6 +1478,7 @@ function openHymn(n,page=0,source='search',sequence=null){
  try{localStorage.setItem('lastHymn',n)}catch(e){}
 }
 function finishBack(){
+ window.refreshScoreAudio?.(null);
  resetScoreZoom();
  activePsalmScore=null;
  viewer.classList.remove('open','controls-show','schedule-mode','fullscreen-mode'); home.classList.remove('hidden'); document.documentElement.style.overflow='';document.body.style.overflow='';
@@ -1337,6 +1518,7 @@ function isHymnFullscreen(){return viewer.classList.contains('open') && (!!docum
 function syncFullscreenButton(){
  const btn=viewer.querySelector('.toolbar button:last-child');
  if(btn)btn.textContent=isHymnFullscreen()?'전체화면 종료':'전체화면';
+ window.syncScoreAudioControls?.();
 }
 async function full(){
  if(isHymnFullscreen()){
@@ -3084,5 +3266,379 @@ async function loadFavorites(){
 const originalFavoriteSearch=search;
 search=function(){if(favoriteTab==='mine'){renderFavoriteList();return;}return originalFavoriteSearch();};
 window.addEventListener('load',()=>setTimeout(loadFavorites,650));
+</script>
+<script id="scoreAudioData" type="application/json">{"105":{"beatBpm":54,"beatUnit":"dotted-quarter","tempoSource":"practice","info":"천천히 목가풍으로","sections":[{"name":"곡 전체","start":0,"end":53.3334}],"parts":[{"id":"s","name":"소프라노","notes":[[0,0.7407,65],[0.7407,0.3704,62],[1.1111,0.7407,63],[1.8519,0.3704,67],[2.2222,1.1111,65],[3.3333,1.1111,62],[4.4444,1.1111,70],[5.5556,0.3704,69],[5.9259,0.3704,67],[6.2963,0.3704,69],[6.6667,1.1111,70],[7.7778,1.1111,65],[8.8889,0.7407,74],[9.6296,0.3704,72],[10.0,0.7407,70],[10.7407,0.3704,69],[11.1111,1.1111,67],[12.2222,0.7407,72],[12.963,0.3704,70],[13.3333,0.7407,69],[14.0741,0.3704,70],[14.4444,0.7407,67],[15.1852,0.3704,69],[15.5556,2.2222,65],[17.7778,0.7407,65],[18.5185,0.3704,62],[18.8889,0.7407,63],[19.6296,0.3704,67],[20.0,1.1111,65],[21.1111,1.1111,62],[22.2222,1.1111,70],[23.3333,0.3704,69],[23.7037,0.3704,67],[24.0741,0.3704,69],[24.4445,1.1111,70],[25.5556,1.1111,65],[26.6667,0.7407,74],[27.4074,0.3704,72],[27.7778,0.7407,70],[28.5185,0.3704,69],[28.8889,1.1111,67],[30.0,0.7407,72],[30.7408,0.3704,75],[31.1111,0.7407,74],[31.8519,0.3704,70],[32.2222,0.7407,72],[32.963,0.3704,69],[33.3333,1.8519,70],[35.5556,0.7407,65],[36.2963,0.3704,62],[36.6667,0.7407,63],[37.4074,0.3704,67],[37.7778,1.1111,65],[38.8889,1.1111,62],[40.0,1.1111,70],[41.1111,0.3704,69],[41.4815,0.3704,67],[41.8519,0.3704,69],[42.2222,1.1111,70],[43.3333,1.1111,65],[44.4445,0.7407,74],[45.1852,0.3704,72],[45.5556,0.7407,70],[46.2963,0.3704,69],[46.6667,1.1111,67],[47.7778,0.7407,72],[48.5185,0.3704,75],[48.8889,0.7407,74],[49.6296,0.3704,70],[50.0,0.7407,72],[50.7408,0.3704,69],[51.1111,1.8519,70]]},{"id":"a","name":"알토","notes":[[0,0.7407,62],[0.7407,0.3704,58],[1.1111,0.7407,60],[1.8519,0.3704,63],[2.2222,1.1111,62],[3.3333,1.1111,58],[4.4444,1.1111,62],[5.5556,0.7407,63],[6.2963,0.3704,63],[6.6667,1.1111,62],[7.7778,1.1111,62],[8.8889,0.7407,70],[9.6296,0.3704,69],[10.0,0.7407,67],[10.7407,0.3704,65],[11.1111,1.1111,63],[12.2222,0.7407,67],[12.963,0.3704,67],[13.3333,0.7407,65],[14.0741,0.3704,67],[14.4444,0.7407,63],[15.1852,0.3704,63],[15.5556,2.2222,62],[17.7778,0.7407,62],[18.5185,0.3704,58],[18.8889,0.7407,60],[19.6296,0.3704,63],[20.0,1.1111,62],[21.1111,1.1111,58],[22.2222,1.1111,62],[23.3333,0.7407,63],[24.0741,0.3704,63],[24.4445,1.1111,62],[25.5556,1.1111,62],[26.6667,0.7407,70],[27.4074,0.3704,69],[27.7778,0.7407,67],[28.5185,0.3704,65],[28.8889,1.1111,63],[30.0,0.7407,67],[30.7408,0.3704,67],[31.1111,0.7407,65],[31.8519,0.3704,62],[32.2222,0.7407,63],[32.963,0.3704,63],[33.3333,1.8519,62],[35.5556,0.7407,62],[36.2963,0.3704,58],[36.6667,0.7407,60],[37.4074,0.3704,63],[37.7778,1.1111,62],[38.8889,1.1111,58],[40.0,1.1111,62],[41.1111,0.7407,63],[41.8519,0.3704,63],[42.2222,1.1111,62],[43.3333,1.1111,62],[44.4445,0.7407,70],[45.1852,0.3704,69],[45.5556,0.7407,67],[46.2963,0.3704,65],[46.6667,1.1111,63],[47.7778,0.7407,67],[48.5185,0.3704,67],[48.8889,0.7407,65],[49.6296,0.3704,62],[50.0,0.7407,63],[50.7408,0.3704,63],[51.1111,1.8519,62]]},{"id":"t","name":"테너","notes":[[0,0.7407,58],[0.7407,0.3704,58],[1.1111,0.7407,57],[1.8519,0.3704,57],[2.2222,1.1111,58],[3.3333,1.1111,53],[4.4444,1.1111,53],[5.5556,0.7407,53],[6.2963,0.3704,53],[6.6667,1.1111,53],[7.7778,1.1111,58],[8.8889,0.7407,65],[9.6296,0.3704,63],[10.0,0.7407,62],[10.7407,0.3704,60],[11.1111,1.1111,58],[12.2222,0.7407,63],[12.963,0.3704,62],[13.3333,0.7407,60],[14.0741,0.3704,62],[14.4444,0.7407,60],[15.1852,0.3704,60],[15.5556,2.2222,58],[17.7778,0.7407,58],[18.5185,0.3704,53],[18.8889,0.7407,55],[19.6296,0.3704,57],[20.0,1.1111,58],[21.1111,1.1111,53],[22.2222,1.1111,53],[23.3333,0.7407,53],[24.0741,0.3704,53],[24.4445,1.1111,53],[25.5556,1.1111,58],[26.6667,0.7407,65],[27.4074,0.3704,63],[27.7778,0.7407,62],[28.5185,0.3704,60],[28.8889,1.1111,58],[30.0,0.7407,58],[30.7408,0.3704,58],[31.1111,0.7407,58],[31.8519,0.3704,58],[32.2222,0.7407,57],[32.963,0.3704,53],[33.3333,1.8519,53],[35.5556,0.7407,58],[36.2963,0.3704,53],[36.6667,0.7407,55],[37.4074,0.3704,57],[37.7778,1.1111,58],[38.8889,1.1111,53],[40.0,1.1111,53],[41.1111,0.7407,53],[41.8519,0.3704,53],[42.2222,1.1111,53],[43.3333,1.1111,58],[44.4445,0.7407,65],[45.1852,0.3704,63],[45.5556,0.7407,62],[46.2963,0.3704,60],[46.6667,1.1111,58],[47.7778,0.7407,58],[48.5185,0.3704,58],[48.8889,0.7407,58],[49.6296,0.3704,58],[50.0,0.7407,57],[50.7408,0.3704,53],[51.1111,1.8519,53]]},{"id":"b","name":"베이스","notes":[[0,0.7407,46],[0.7407,0.3704,46],[1.1111,0.7407,41],[1.8519,0.3704,41],[2.2222,1.1111,46],[3.3333,1.1111,46],[4.4444,1.1111,46],[5.5556,0.7407,41],[6.2963,0.3704,41],[6.6667,1.1111,46],[7.7778,1.1111,46],[8.8889,0.7407,46],[9.6296,0.3704,46],[10.0,0.7407,51],[10.7407,0.3704,51],[11.1111,0.7407,51],[11.8519,0.3704,50],[12.2222,0.7407,48],[12.963,0.3704,51],[13.3333,0.7407,53],[14.0741,0.3704,53],[14.4444,0.7407,41],[15.1852,0.3704,41],[15.5556,2.2222,46],[17.7778,0.7407,46],[18.5185,0.3704,46],[18.8889,0.7407,41],[19.6296,0.3704,41],[20.0,1.1111,46],[21.1111,1.1111,46],[22.2222,1.1111,46],[23.3333,0.7407,41],[24.0741,0.3704,41],[24.4445,1.1111,46],[25.5556,1.1111,46],[26.6667,0.7407,46],[27.4074,0.3704,48],[27.7778,0.7407,50],[28.5185,0.3704,50],[28.8889,1.1111,51],[30.0,0.7407,51],[30.7408,0.3704,51],[31.1111,0.7407,53],[31.8519,0.3704,53],[32.2222,0.7407,53],[32.963,0.3704,53],[33.3333,1.8519,46],[35.5556,0.7407,46],[36.2963,0.3704,46],[36.6667,0.7407,41],[37.4074,0.3704,41],[37.7778,1.1111,46],[38.8889,1.1111,46],[40.0,1.1111,46],[41.1111,0.7407,41],[41.8519,0.3704,41],[42.2222,1.1111,46],[43.3333,1.1111,46],[44.4445,0.7407,46],[45.1852,0.3704,48],[45.5556,0.7407,50],[46.2963,0.3704,50],[46.6667,1.1111,51],[47.7778,0.7407,51],[48.5185,0.3704,51],[48.8889,0.7407,53],[49.6296,0.3704,53],[50.0,0.7407,53],[50.7408,0.3704,53],[51.1111,1.8519,46]]}]},"200":{"beatBpm":88,"beatUnit":"quarter","tempoSource":"practice","info":"보통 빠르기로","sections":[{"name":"곡 전체","start":0,"end":55.6198}],"parts":[{"id":"s","name":"소프라노","notes":[[0,0.3409,64],[0.3409,0.3409,65],[0.6818,0.6818,67],[1.3636,0.6818,67],[2.0455,0.6818,66],[2.7273,0.6818,69],[3.4091,0.6818,67],[4.0909,0.6818,72],[4.7727,0.6818,64],[5.4545,0.6818,64],[6.1364,1.0227,62],[7.1591,0.3409,64],[7.5,0.3409,65],[7.8409,0.3409,69],[8.1818,0.6818,67],[8.8636,1.3636,64],[10.9091,0.3409,64],[11.25,0.3409,65],[11.5909,0.6818,67],[12.2727,0.6818,67],[12.9545,0.6818,66],[13.6364,0.6818,69],[14.3182,0.6818,67],[15.0,0.6818,72],[15.6818,0.6818,64],[16.3636,0.6818,64],[17.0454,0.3409,62],[17.3864,0.3409,67],[17.7273,0.6818,71],[18.4091,0.6818,72],[19.0909,0.6818,69],[19.7727,1.3636,67],[21.8182,0.6818,67],[22.5,0.6818,71],[23.1818,0.6818,71],[23.8636,0.6818,71],[24.5454,0.6818,71],[25.2273,1.3636,72],[26.5909,0.6818,67],[27.2727,0.6818,67],[27.9545,1.0227,74],[28.9773,0.3409,72],[29.3182,0.3409,71],[29.6591,0.3409,69],[30.0,0.3409,67],[30.3409,0.3409,65],[30.6818,1.3636,64],[32.7273,0.3409,64],[33.0682,0.3409,65],[33.4091,0.6818,67],[34.0909,0.6818,67],[34.7727,0.6818,67],[35.4545,0.6818,72],[36.1364,1.3636,72],[37.5,0.6818,69],[38.1818,0.6818,69],[38.8636,0.6818,67],[39.5454,0.6818,67],[40.2273,0.6818,65],[40.9091,0.6818,65],[41.5909,1.3636,64],[43.6364,0.3409,64],[43.9773,0.3409,65],[44.3182,0.6818,67],[45.0,0.6818,67],[45.6818,0.6818,67],[46.3636,0.6818,72],[47.0454,1.3636,72],[48.4091,0.6818,69],[49.0909,0.6818,69],[49.7727,0.8,67],[50.5727,0.8,67],[51.3727,0.8,71],[52.1727,0.4,69],[52.5727,0.4,71],[52.9727,1.7647,72]]},{"id":"a","name":"알토","notes":[[0,0.3409,60],[0.3409,0.3409,62],[0.6818,0.6818,64],[1.3636,0.6818,64],[2.0455,0.6818,63],[2.7273,0.6818,63],[3.4091,1.3636,64],[4.7727,0.6818,60],[5.4545,0.6818,60],[6.1364,1.0227,59],[7.1591,0.3409,60],[7.5,0.6818,62],[8.1818,0.6818,62],[8.8636,1.3636,60],[10.9091,0.3409,60],[11.25,0.3409,62],[11.5909,0.6818,64],[12.2727,0.6818,64],[12.9545,0.6818,63],[13.6364,0.6818,63],[14.3182,1.3636,64],[15.6818,0.6818,60],[16.3636,0.6818,60],[17.0454,0.6818,59],[17.7273,0.3409,62],[18.0682,0.3409,64],[18.4091,0.6818,66],[19.0909,0.6818,66],[19.7727,1.3636,67],[21.8182,0.6818,67],[22.5,0.6818,67],[23.1818,0.6818,67],[23.8636,0.6818,67],[24.5454,0.6818,67],[25.2273,1.3636,67],[26.5909,0.6818,67],[27.2727,0.6818,67],[27.9545,1.0227,65],[28.9773,0.3409,65],[29.3182,0.6818,65],[30.0,0.6818,62],[30.6818,1.3636,60],[32.7273,0.3409,60],[33.0682,0.3409,62],[33.4091,0.6818,64],[34.0909,0.6818,64],[34.7727,0.6818,64],[35.4545,0.6818,64],[36.1364,1.3636,65],[37.5,0.6818,65],[38.1818,0.6818,65],[38.8636,0.6818,64],[39.5454,0.6818,64],[40.2273,0.6818,62],[40.9091,0.6818,62],[41.5909,1.3636,60],[43.6364,0.3409,60],[43.9773,0.3409,62],[44.3182,0.6818,64],[45.0,0.6818,65],[45.6818,0.6818,64],[46.3636,0.6818,64],[47.0454,1.3636,65],[48.4091,0.6818,65],[49.0909,0.6818,65],[49.7727,0.8,64],[50.5727,0.8,64],[51.3727,0.8,65],[52.1727,0.8,65],[52.9727,1.7647,64]]},{"id":"t","name":"테너","notes":[[0,0.3409,55],[0.3409,0.3409,55],[0.6818,0.6818,55],[1.3636,0.6818,55],[2.0455,0.6818,57],[2.7273,0.6818,54],[3.4091,1.3636,55],[4.7727,0.6818,55],[5.4545,0.6818,55],[6.1364,1.0227,55],[7.1591,0.3409,55],[7.5,0.6818,55],[8.1818,0.6818,55],[8.8636,1.3636,55],[10.9091,0.3409,55],[11.25,0.3409,55],[11.5909,0.6818,55],[12.2727,0.6818,55],[12.9545,0.6818,57],[13.6364,0.6818,54],[14.3182,1.3636,55],[15.6818,0.6818,55],[16.3636,0.6818,55],[17.0454,0.6818,55],[17.7273,0.6818,55],[18.4091,0.6818,57],[19.0909,0.6818,60],[19.7727,1.3636,59],[21.8182,0.6818,55],[22.5,0.6818,62],[23.1818,0.6818,62],[23.8636,0.6818,62],[24.5454,0.6818,62],[25.2273,1.3636,60],[26.5909,0.6818,60],[27.2727,0.6818,60],[27.9545,1.0227,59],[28.9773,0.3409,57],[29.3182,0.6818,55],[30.0,0.6818,55],[30.6818,1.3636,55],[32.7273,0.6818,55],[33.4091,0.6818,55],[34.0909,0.6818,55],[34.7727,0.6818,58],[35.4545,0.6818,58],[36.1364,1.3636,57],[37.5,0.6818,60],[38.1818,0.6818,60],[38.8636,0.6818,60],[39.5454,0.6818,60],[40.2273,0.6818,59],[40.9091,0.6818,59],[41.5909,1.3636,55],[43.6364,0.6818,55],[44.3182,0.6818,60],[45.0,0.6818,59],[45.6818,0.6818,58],[46.3636,0.6818,58],[47.0454,1.3636,57],[48.4091,0.6818,60],[49.0909,0.6818,60],[49.7727,0.8,60],[50.5727,0.8,60],[51.3727,0.8,62],[52.1727,0.8,62],[52.9727,1.7647,60]]},{"id":"b","name":"베이스","notes":[[0,0.3409,48],[0.3409,0.3409,48],[0.6818,0.6818,48],[1.3636,0.6818,48],[2.0455,0.6818,48],[2.7273,0.6818,48],[3.4091,1.3636,48],[4.7727,0.6818,48],[5.4545,0.6818,48],[6.1364,1.0227,43],[7.1591,0.3409,43],[7.5,0.6818,43],[8.1818,0.6818,47],[8.8636,1.3636,48],[10.9091,0.3409,48],[11.25,0.3409,48],[11.5909,0.6818,48],[12.2727,0.6818,48],[12.9545,0.6818,48],[13.6364,0.6818,48],[14.3182,1.3636,48],[15.6818,0.6818,48],[16.3636,0.6818,48],[17.0454,0.6818,50],[17.7273,0.6818,50],[18.4091,0.6818,50],[19.0909,0.6818,50],[19.7727,1.3636,55],[21.8182,0.6818,55],[22.5,0.6818,55],[23.1818,0.6818,55],[23.8636,0.6818,53],[24.5454,0.6818,53],[25.2273,1.3636,52],[26.5909,0.6818,52],[27.2727,0.6818,52],[27.9545,0.6818,50],[28.6364,0.6818,55],[29.3182,0.6818,55],[30.0,0.6818,47],[30.6818,1.3636,48],[32.7273,0.6818,48],[33.4091,0.6818,48],[34.0909,0.6818,48],[34.7727,0.6818,48],[35.4545,0.6818,48],[36.1364,1.3636,53],[37.5,0.6818,53],[38.1818,0.6818,53],[38.8636,0.6818,55],[39.5454,0.6818,55],[40.2273,0.6818,43],[40.9091,0.6818,43],[41.5909,1.3636,48],[43.6364,0.6818,48],[44.3182,0.6818,48],[45.0,0.6818,48],[45.6818,0.6818,48],[46.3636,0.6818,48],[47.0454,1.3636,53],[48.4091,0.6818,53],[49.0909,0.6818,53],[49.7727,0.8,55],[50.5727,0.8,55],[51.3727,0.8,43],[52.1727,0.8,43],[52.9727,1.7647,48]]}]},"psalm-christmas-night-common":{"beatBpm":84,"beatUnit":"quarter","tempoSource":"practice","info":"후렴","sections":[{"name":"후렴","start":0,"end":17.1429}],"parts":[{"id":"s","name":"소프라노","notes":[[0,0.7143,69],[0.7143,0.7143,69],[1.4286,0.3571,69],[1.7857,0.3571,69],[2.1429,0.7143,71],[2.8571,0.7143,71],[3.5714,0.7143,71],[4.2857,1.0714,74],[5.3571,0.3571,73],[5.7143,0.7143,71],[6.4286,2.1429,69],[8.5714,1.4286,66],[10.0,0.7143,66],[10.7143,1.4286,67],[12.1429,0.7143,66],[12.8571,2.1429,64],[15.0,2.1429,62]]},{"id":"a","name":"알토","notes":[[0,0.7143,66],[0.7143,0.7143,66],[1.4286,0.3571,66],[1.7857,0.3571,66],[2.1429,0.7143,67],[2.8571,0.7143,67],[3.5714,0.7143,67],[4.2857,1.4286,69],[5.7143,0.7143,67],[6.4286,2.1429,66],[8.5714,1.4286,62],[10.0,0.7143,62],[10.7143,1.4286,62],[12.1429,0.7143,62],[12.8571,0.7143,62],[13.5714,0.7143,59],[14.2857,0.7143,61],[15.0,2.1429,57]]},{"id":"t","name":"테너","notes":[[0,0.7143,62],[0.7143,0.7143,62],[1.4286,0.7143,62],[2.1429,0.7143,62],[2.8571,0.7143,62],[3.5714,0.7143,62],[4.2857,1.4286,62],[5.7143,0.7143,62],[6.4286,2.1429,62],[8.5714,0.7143,59],[9.2857,0.7143,57],[10.0,0.7143,57],[10.7143,1.4286,59],[12.1429,0.7143,57],[12.8571,1.4286,57],[14.2857,0.7143,55],[15.0,2.1429,54]]},{"id":"b","name":"베이스","notes":[[0,0.7143,50],[0.7143,0.7143,50],[1.4286,0.7143,50],[2.1429,0.7143,55],[2.8571,0.7143,55],[3.5714,0.7143,55],[4.2857,1.4286,54],[5.7143,0.7143,55],[6.4286,2.1429,50],[8.5714,0.7143,59],[9.2857,0.7143,57],[10.0,0.7143,50],[10.7143,1.4286,55],[12.1429,0.7143,50],[12.8571,2.1429,45],[15.0,2.1429,50]]}]}}
+</script>
+<script>
+(() => {
+  const scores = JSON.parse(document.getElementById('scoreAudioData').textContent);
+  const control = id => document.getElementById(id);
+  const panel = control('scorePlayer');
+  const listen = control('scoreListen');
+  const play = control('scorePlay');
+  const options = control('scoreOptions');
+  const settings = control('scoreSettings');
+  const saveTempo = control('scoreSaveTempo');
+  const part = control('scorePart');
+  const section = control('scoreSection');
+  const speed = control('scoreSpeed');
+  const tempoNotation = new WeakMap();
+  const beatSymbols = {
+    whole: ['𝅝', '온음표'],
+    half: ['𝅗𝅥', '2분음표'],
+    quarter: ['♩', '4분음표'],
+    eighth: ['♪', '8분음표'],
+    '16th': ['𝅘𝅥𝅯', '16분음표'],
+  };
+  const progress = control('scoreProgress');
+  const error = control('scoreAudioError');
+  const psalmFile = 'responsorial-psalm/common/예수 성탄 대축일 밤미사_공통.webp';
+
+  let score = null;
+  let audio;
+  let active = null;
+  let offset = 0;
+  let request = 0;
+  let scoreKey = '';
+  let scoreView = 0;
+  let messageSequence = 0;
+  let bpm = 0;
+  let shared = {bpm: null, revision: 0};
+  let canSave = false;
+  let tempoConnection = 'loading';
+  const saveExplanation = control('scoreSaveExplanation');
+  let personalChanged = false;
+  let saving = false;
+  const pending = new Map();
+  const minimumBpm = 30;
+  const maximumBpm = 220;
+  const defaultBpm = () => shared.bpm ?? score.beatBpm;
+
+  function showTempo(element, unit, value, label) {
+    let notation = tempoNotation.get(element);
+    if (!notation || notation.unit !== unit) {
+      const dotted = unit.startsWith('dotted-');
+      const [symbol, name] = beatSymbols[unit.replace(/^dotted-/, '')];
+      const spoken = document.createElement('span');
+      spoken.className = 'score-tempo-spoken';
+      const beat = document.createElement('span');
+      beat.className = 'score-beat';
+      beat.setAttribute('aria-hidden', 'true');
+      beat.textContent = symbol;
+      if (dotted) {
+        const dot = document.createElement('span');
+        dot.className = 'score-beat-dot';
+        dot.textContent = '·';
+        beat.append(dot);
+      }
+      const equals = document.createElement('span');
+      equals.setAttribute('aria-hidden', 'true');
+      equals.textContent = '=';
+      const number = document.createElement('span');
+      number.className = 'score-tempo-number';
+      number.setAttribute('aria-hidden', 'true');
+      element.replaceChildren(spoken, beat, equals, number);
+      notation = {unit, spoken, number, beatName: (dotted ? '점' : '') + name};
+      tempoNotation.set(element, notation);
+    }
+    if (notation.number.textContent !== String(value)) {
+      notation.spoken.textContent = `${label}, ${notation.beatName} 기준 분당 ${value}박`;
+      notation.number.textContent = value;
+    }
+  }
+
+  function updateTempo() {
+    const reference = score.tempoSource === 'score' ? '악보 기준' : '연습 기준';
+    showTempo(speed, score.beatUnit, bpm, '현재 빠르기');
+    showTempo(control('scoreReferenceTempo'), score.beatUnit, score.beatBpm, reference);
+    control('scoreReferenceLabel').textContent = reference;
+    control('scoreSharedRow').hidden = shared.bpm === null;
+    if (shared.bpm !== null) showTempo(control('scoreSharedTempo'), score.beatUnit, shared.bpm, '공용 기본');
+    control('scoreSlower').disabled = bpm <= minimumBpm;
+    control('scoreFaster').disabled = bpm >= maximumBpm;
+    saveTempo.disabled = !canSave || saving || bpm === shared.bpm;
+    const needsConnection = {
+      standalone: '풍무동성당 앱에서 관리자·반주자로 로그인하면 저장할 수 있습니다.',
+      loading: '공용 빠르기 연결 중…',
+      offline: '공용 저장에 연결되지 않았습니다.',
+      ready: canSave ? '' : '관리자·반주자만 저장할 수 있습니다.',
+    };
+    saveExplanation.textContent = needsConnection[tempoConnection];
+    const note = control('scoreAudioInfo');
+    note.textContent = score.info;
+    note.hidden = !score.info;
+  }
+
+  function changeTempo(value, userChange = false) {
+    const nextBpm = Math.max(minimumBpm, Math.min(maximumBpm, value));
+    const playing = active && !active.preview && nextBpm !== bpm;
+    if (playing) stop(true);
+    bpm = nextBpm;
+    personalChanged = userChange;
+    updateTempo();
+    if (playing) void start(false, false);
+  }
+
+  function tempoRequest(type, payload) {
+    return new Promise((resolve, reject) => {
+      if (window.parent === window) { reject(new Error('독립 시범판')); return; }
+      const requestId = 'score-tempo-' + Date.now() + '-' + (++messageSequence);
+      const timer = setTimeout(() => {
+        pending.delete(requestId);
+        reject(new Error('서버 응답이 없습니다.'));
+      }, type === 'GET' ? 6500 : 20000);
+      pending.set(requestId, {type, resolve, timer});
+      window.parent.postMessage({channel:'PUNGMU_SCORE_TEMPO_V1', type, requestId, payload}, '*');
+    });
+  }
+
+  window.addEventListener('message', event => {
+    if (event.source !== window.parent ||
+        !/^https:\/\/(?:script\.google\.com|[a-z0-9-]+-script\.googleusercontent\.com|script\.googleusercontent\.com)$/.test(event.origin)) return;
+    const message = event.data;
+    if (!message || message.channel !== 'PUNGMU_SCORE_TEMPO_V1') return;
+    const entry = pending.get(message.requestId);
+    if (!entry || message.type !== entry.type + '_RESULT') return;
+    clearTimeout(entry.timer);
+    pending.delete(message.requestId);
+    entry.resolve(message);
+  });
+
+  function applyShared(result) {
+    shared = {bpm: result.bpm, revision: result.revision};
+    canSave = result.canSave === true;
+  }
+  async function loadTempo(key) {
+    if (tempoConnection === 'standalone') return;
+    const view = scoreView;
+    try {
+      const result = await tempoRequest('GET', {key});
+      if (view !== scoreView) return;
+      if (!result.ok) throw new Error('공용 빠르기 조회 실패');
+      tempoConnection = 'ready';
+      applyShared(result);
+      if (personalChanged) updateTempo();
+      else changeTempo(defaultBpm());
+    } catch (_) {
+      if (view !== scoreView) return;
+      tempoConnection = 'offline';
+      updateTempo();
+    }
+  }
+  async function saveSharedTempo() {
+    if (!canSave || saving) return;
+    const key = scoreKey;
+    const view = scoreView;
+    saving = true;
+    updateTempo();
+    try {
+      const result = await tempoRequest('SAVE', {key, bpm, revision:shared.revision});
+      if (scoreView !== view) return;
+      if (result.ok || result.conflict) applyShared(result);
+      else if (result.canSave === false) canSave = false;
+      if (result.ok) {
+        personalChanged = bpm !== shared.bpm;
+        setError('공용 빠르기를 저장했습니다.');
+      } else {
+        setError(result.message || '공용 빠르기를 저장하지 못했습니다.');
+      }
+    } catch (error) {
+      if (scoreView === view) setError(error.message);
+    } finally {
+      if (scoreView === view) { saving = false; updateTempo(); }
+    }
+  }
+
+  function setError(message = '') {
+    error.textContent = message;
+    error.hidden = !message;
+  }
+  function setPlaying(playing) {
+    play.textContent = playing ? '일시정지' : '재생';
+
+  }
+  function range() {
+    return score.sections[Number(section.value)];
+  }
+  function position(run) {
+    return Math.min(run.end, run.offset + Math.max(0, audio.currentTime - run.start) * run.speed);
+  }
+  function stop(remember = false) {
+    request++;
+    if (active) {
+      if (remember && !active.preview) offset = position(active);
+      clearInterval(active.timer);
+      active.output.disconnect();
+      active.nodes.forEach(node => {
+        try { node.stop(); } catch (_) {}
+        node.disconnect();
+      });
+      active = null;
+    }
+    setPlaying(false);
+  }
+  function reset() {
+    stop();
+    offset = score ? range().start : 0;
+    progress.value = 0;
+    setError();
+  }
+  function setPanel(open) {
+    panel.hidden = !open;
+    viewer.classList.toggle('audio-docked', open);
+    if (!open) setSettings(false);
+    listen.setAttribute('aria-expanded', String(open));
+  }
+  function setSettings(open) {
+    settings.hidden = !open;
+    options.setAttribute('aria-expanded', String(open));
+  }
+  new ResizeObserver(() => {
+    viewer.style.setProperty('--audio-height', panel.offsetHeight + 'px');
+    if (isHymnFullscreen()) { limitScorePan(); applyScoreZoom(); }
+  }).observe(panel);
+  function playbackReady() {
+    if (!settings.hidden) { setSettings(false); play.focus({preventScroll:true}); }
+  }
+  function selectedEvents() {
+    const voices = part.value === 'all' ? score.parts : score.parts.filter(voice => voice.id === part.value);
+    return voices.map(voice => voice.notes.filter(([start, duration]) => start < range().end && start + duration > range().start));
+  }
+  function tone(run, start, duration, midi, volume) {
+    const osc = audio.createOscillator();
+    const envelope = audio.createGain();
+    const fade = Math.min(duration / 3, .055);
+    osc.type = 'triangle';
+    osc.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+    envelope.gain.setValueAtTime(0, start);
+    envelope.gain.linearRampToValueAtTime(volume, start + fade);
+    envelope.gain.setValueAtTime(volume, start + duration - fade);
+    envelope.gain.linearRampToValueAtTime(0, start + duration);
+    osc.connect(envelope).connect(run.output);
+    osc.start(start);
+    osc.stop(start + duration);
+    run.nodes.add(osc);
+    osc.onended = () => { run.nodes.delete(osc); osc.disconnect(); envelope.disconnect(); };
+  }
+  async function start(preview = false, foldSettings = true) {
+    stop();
+    setError();
+    const token = request;
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) throw new Error('audio unavailable');
+      audio ||= new Audio();
+      await audio.resume();
+      if (token !== request || !score) return;
+      const selection = range();
+      const voices = selectedEvents();
+      if (!voices.some(notes => notes.length)) return;
+      const initial = offset < selection.end ? offset : selection.start;
+      const rate = bpm / score.beatBpm;
+      const run = {start: audio.currentTime + .035, end: selection.end, offset: initial,
+        speed: rate, preview, output: audio.createGain(), nodes: new Set(), timer: 0};
+      run.output.connect(audio.destination);
+      active = run;
+      const volume = voices.length > 1 ? .13 : .26;
+      if (preview) {
+        for (const notes of voices) {
+          if (notes.length) tone(run, run.start, .9, notes[0][2], volume);
+        }
+        run.timer = setTimeout(() => { if (active === run) stop(); }, 1000);
+        return;
+      }
+      for (const notes of voices) {
+        for (const [onset, length, midi] of notes) {
+          const startAt = Math.max(initial, onset);
+          const endAt = Math.min(selection.end, onset + length);
+          if (endAt <= startAt) continue;
+          const duration = (endAt - startAt) / rate;
+          tone(run, run.start + (startAt - initial) / rate, Math.max(.02, duration - Math.min(.026, duration / 6)), midi, volume);
+        }
+      }
+      if (foldSettings) playbackReady();
+      setPlaying(true);
+      run.timer = setInterval(() => {
+        const now = position(run);
+        progress.value = (now - selection.start) / (selection.end - selection.start);
+        if (now >= run.end) { stop(); offset = selection.start; progress.value = 1; }
+      }, 70);
+    } catch (_) {
+      if (token !== request) return;
+      stop();
+      setError('소리를 재생하지 못했습니다. 재생을 다시 눌러 주세요.');
+    }
+  }
+  function toggle() {
+    if (active && !active.preview) stop(true);
+    else void start();
+  }
+  function scoreFor(hymn, psalm) {
+    if (psalm) {
+      try { return decodeURIComponent(hymn.pages[0]) === psalmFile ? 'psalm-christmas-night-common' : ''; }
+      catch (_) { return null; }
+    }
+    const first = /^hymns\/(105|200)_1\.webp$/.exec(hymn.pages[0]);
+    return first ? first[1] : '';
+  }
+  window.refreshScoreAudio = (hymn, psalm) => {
+    const next = (hymn && scoreFor(hymn, psalm)) || '';
+    if (next === scoreKey) return;
+    stop();
+    scoreView++;
+    scoreKey = next;
+    score = scores[next] || null;
+    setPanel(false);
+    listen.hidden = !score;
+    if (!score) return;
+    part.replaceChildren(new Option('4부 합창', 'all'),
+      ...score.parts.map(voice => new Option(voice.name, voice.id)));
+    section.replaceChildren(...score.sections.map((item, index) => new Option(item.name, String(index))));
+    control('scoreSectionLabel').hidden = score.sections.length === 1;
+    shared = {bpm: null, revision: 0};
+    canSave = false;
+    tempoConnection = window.parent === window ? 'standalone' : 'loading';
+    saving = false;
+    personalChanged = false;
+    bpm = score.beatBpm;
+    updateTempo();
+    reset();
+    void loadTempo(scoreKey);
+  };
+  window.syncScoreAudioControls = () => setPlaying(Boolean(active && !active.preview));
+  listen.addEventListener('click', () => setPanel(panel.hidden));
+  control('scoreAudioClose').addEventListener('click', () => { setPanel(false); if (!isHymnFullscreen()) listen.focus(); });
+  play.addEventListener('click', toggle);
+  options.addEventListener('click', () => setSettings(settings.hidden));
+  control('scoreSlower').addEventListener('click', () => changeTempo(bpm - 4, true));
+  control('scoreFaster').addEventListener('click', () => changeTempo(bpm + 4, true));
+  control('scoreDefault').addEventListener('click', () => changeTempo(defaultBpm()));
+  saveTempo.addEventListener('click', () => void saveSharedTempo());
+  control('scoreRestart').addEventListener('click', () => { reset(); void start(); });
+  control('scoreFirstTone').addEventListener('click', () => void start(true));
+  section.addEventListener('change', reset);
+  part.addEventListener('change', () => {
+    if (active && !active.preview) { stop(true); void start(false, false); }
+    else if (active) stop();
+  });
+  window.addEventListener('pagehide', () => stop(true));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(true); });
+})();
+(() => {
+  const dock = document.getElementById('scoreMarkupDock');
+  if (!dock) return;
+  const toolbar = viewer.querySelector('.toolbar');
+  const refs = [toolbar, dock, dock.querySelector('#markupViews'), dock.querySelector('#markupPanel')];
+  const resize = new ResizeObserver(() => {
+    const height = dock.offsetHeight;
+    viewer.style.setProperty('--score-toolbar-height', toolbar.offsetHeight + 'px');
+    viewer.style.setProperty('--score-markup-height', height + 'px');
+    viewer.classList.toggle('markup-docked', height > 0);
+    if (isHymnFullscreen()) { limitScorePan(); applyScoreZoom(); }
+    else window.alignHymnMarkup?.();
+  });
+  refs.forEach(ref => resize.observe(ref));
+})();
+
 </script>
 </body></html>
