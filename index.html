@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.117">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.120">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -1315,7 +1315,7 @@ header p{color:#d6eae3 !important;}
   </div>
   <div id="statsHistory" class="stats-history" style="display:none"></div>
 </div>
-<footer class="app-version-footer" aria-label="앱 버전">V3.23.117</footer>
+<footer class="app-version-footer" aria-label="앱 버전">V3.23.120</footer>
 </section>
 <section id="viewer" class="viewer">
 <div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button type="button" id="scoreListen" aria-expanded="false" aria-controls="scorePlayer" hidden>♪ 음 듣기</button><a id="scoreOfficialAudio" target="_blank" rel="noopener" hidden>굿뉴스 음원</a><button onclick="full();event.stopPropagation()">전체화면</button></div>
@@ -3520,6 +3520,23 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
   function position(run) {
     return Math.min(run.end, run.offset + Math.max(0, audio.currentTime - run.start) * run.speed);
   }
+  // Use the media playback audio session on supported iOS browsers.
+  let hymnAudioSession = null;
+  function enableHymnPlaybackSession() {
+    try {
+      const session = navigator.audioSession;
+      if (!session || hymnAudioSession) return;
+      const previous = session.type;
+      session.type = 'playback';
+      hymnAudioSession = {session, previous};
+    } catch (_) { /* Unsupported browsers retain their existing behavior. */ }
+  }
+  function restoreHymnPlaybackSession() {
+    const saved = hymnAudioSession;
+    hymnAudioSession = null;
+    if (!saved) return;
+    try { if (saved.session.type === 'playback') saved.session.type = saved.previous; } catch (_) {}
+  }
   function stop(remember = false) {
     request++;
     if (active) {
@@ -3532,6 +3549,7 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
       });
       active = null;
     }
+    restoreHymnPlaybackSession();
     setPlaying(false);
   }
   function reset() {
@@ -3584,12 +3602,14 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     try {
       const Audio = window.AudioContext || window.webkitAudioContext;
       if (!Audio) throw new Error('audio unavailable');
+      enableHymnPlaybackSession();
       audio ||= new Audio();
       await audio.resume();
-      if (token !== request || !score) return;
+      if (token !== request) return;
+      if (!score) { stop(); return; }
       const selection = range();
       const voices = selectedEvents();
-      if (!voices.some(notes => notes.length)) return;
+      if (!voices.some(notes => notes.length)) { stop(); return; }
       const initial = offset < selection.end ? offset : selection.start;
       const rate = bpm / score.beatBpm;
       const run = {start: audio.currentTime + .035, end: selection.end, offset: initial,
