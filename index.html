@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.121">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.122">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -1315,7 +1315,7 @@ header p{color:#d6eae3 !important;}
   </div>
   <div id="statsHistory" class="stats-history" style="display:none"></div>
 </div>
-<footer class="app-version-footer" aria-label="앱 버전">V3.23.121</footer>
+<footer class="app-version-footer" aria-label="앱 버전">V3.23.122</footer>
 </section>
 <section id="viewer" class="viewer">
 <div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button type="button" id="scoreListen" aria-expanded="false" aria-controls="scorePlayer" hidden>♪ 음 듣기</button><a id="scoreOfficialAudio" target="_blank" rel="noopener" hidden>굿뉴스 음원</a><button onclick="full();event.stopPropagation()">전체화면</button></div>
@@ -4199,7 +4199,8 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     return score.sections[Number(section.value)];
   }
   function position(run) {
-    return Math.min(run.end, run.offset + Math.max(0, audio.currentTime - run.start) * run.speed);
+    const elapsed = run.media ? run.media.currentTime : Math.max(0, audio.currentTime - run.start);
+    return Math.min(run.end, run.offset + elapsed * run.speed);
   }
   // Use the media playback audio session on supported iOS browsers.
   let hymnAudioSession = null;
@@ -4223,12 +4224,21 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     if (active) {
       if (remember && !active.preview) offset = position(active);
       clearInterval(active.timer);
-      active.output.disconnect();
-      active.nodes.forEach(node => {
-        try { node.stop(); } catch (_) {}
-        node.disconnect();
-      });
+      const run = active;
       active = null;
+      if (run.media) {
+        run.media.onerror = run.media.onended = null;
+        run.media.pause();
+        run.media.removeAttribute('src');
+        run.media.load();
+        URL.revokeObjectURL(run.url);
+      } else {
+        run.output.disconnect();
+        run.nodes.forEach(node => {
+          try { node.stop(); } catch (_) {}
+          node.disconnect();
+        });
+      }
     }
     restoreHymnPlaybackSession();
     setPlaying(false);
@@ -4276,23 +4286,108 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     run.nodes.add(osc);
     osc.onended = () => { run.nodes.delete(osc); osc.disconnect(); envelope.disconnect(); };
   }
+  // iOS can leave an oscillator graph silent. Play the same notes through the
+  // system media player, starting play() directly from the user's tap.
+  const useNativeScoreAudio = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const nativeScoreAudio = useNativeScoreAudio ? new Audio() : null;
+
+  function scoreWave(voices, initial, end, rate, preview) {
+    const sampleRate = 22050;
+    const length = Math.ceil((preview ? .9 : (end - initial) / rate) * sampleRate);
+    if (!Number.isSafeInteger(length) || length < 1 || length > sampleRate * 600) {
+      throw new Error('지원하지 않는 재생 길이입니다.');
+    }
+    const mix = new Float32Array(length);
+    const volume = voices.length > 1 ? .13 : .26;
+    for (const notes of voices) {
+      const events = preview ? notes.slice(0, 1) : notes;
+      for (const [onset, duration, midi] of events) {
+        const startAt = Math.max(initial, onset);
+        const endAt = Math.min(end, onset + duration);
+        if (!preview && endAt <= startAt) continue;
+        const durationSeconds = preview ? .9 : (endAt - startAt) / rate;
+        const sounding = preview ? durationSeconds :
+          Math.max(.02, durationSeconds - Math.min(.026, durationSeconds / 6));
+        const from = preview ? 0 : Math.round((startAt - initial) / rate * sampleRate);
+        const to = Math.min(length, from + Math.round(sounding * sampleRate));
+        const fade = Math.max(1, Math.min((to - from) / 3, .055 * sampleRate));
+        const step = 440 * 2 ** ((midi - 69) / 12) / sampleRate;
+        let phase = 0;
+        for (let i = from; i < to; ++i) {
+          const gain = Math.min(1, (i - from) / fade, (to - 1 - i) / fade);
+          mix[i] += (1 - 4 * Math.abs(phase - .5)) * volume * gain;
+          phase = (phase + step) % 1;
+        }
+      }
+    }
+    const wav = new ArrayBuffer(44 + length * 2);
+    const view = new DataView(wav);
+    const tag = (offset, label) => {
+      for (let i = 0; i < 4; ++i) view.setUint8(offset + i, label.charCodeAt(i));
+    };
+    tag(0, 'RIFF'); view.setUint32(4, wav.byteLength - 8, true);
+    tag(8, 'WAVE'); tag(12, 'fmt '); view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    tag(36, 'data'); view.setUint32(40, length * 2, true);
+    for (let i = 0; i < length; ++i) {
+      view.setInt16(44 + i * 2, Math.round(Math.max(-1, Math.min(1, mix[i])) * 32767), true);
+    }
+    return new Blob([wav], {type:'audio/wav'});
+  }
+
+  function startNativeScoreAudio(selection, voices, initial, rate, preview, foldSettings) {
+    const media = nativeScoreAudio;
+    const url = URL.createObjectURL(scoreWave(voices, initial, selection.end, rate, preview));
+    const run = {media, url, end:selection.end, offset:initial, speed:rate, preview, timer:0};
+    active = run;
+    const fail = () => {
+      if (active !== run) return;
+      stop(true);
+      setError('아이폰에서 재생을 시작하지 못했습니다. 재생을 다시 눌러 주세요.');
+    };
+    media.onerror = fail;
+    media.onended = () => {
+      if (active !== run) return;
+      stop();
+      if (!preview) { offset = selection.start; progress.value = 1; }
+    };
+    media.src = url;
+    const started = media.play();
+    Promise.resolve(started).then(() => {
+      if (active !== run || preview) return;
+      if (foldSettings) playbackReady();
+      setPlaying(true);
+      run.timer = setInterval(() => {
+        progress.value = (position(run) - selection.start) / (selection.end - selection.start);
+      }, 70);
+    }, fail);
+  }
+
   async function start(preview = false, foldSettings = true) {
     stop();
     setError();
     const token = request;
     try {
-      const Audio = window.AudioContext || window.webkitAudioContext;
-      if (!Audio) throw new Error('audio unavailable');
-      enableHymnPlaybackSession();
-      audio ||= new Audio();
-      await audio.resume();
-      if (token !== request) return;
-      if (!score) { stop(); return; }
+      if (!score || !hasTempo) return;
       const selection = range();
       const voices = selectedEvents();
-      if (!voices.some(notes => notes.length)) { stop(); return; }
+      if (!voices.some(notes => notes.length)) return;
       const initial = offset < selection.end ? offset : selection.start;
       const rate = bpm / score.beatBpm;
+      enableHymnPlaybackSession();
+      if (nativeScoreAudio) {
+        startNativeScoreAudio(selection, voices, initial, rate, preview, foldSettings);
+        return;
+      }
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) throw new Error('audio unavailable');
+      audio ||= new AudioContextClass();
+      await audio.resume();
+      if (token !== request) return;
+      if (audio.state !== 'running') throw new Error('audio context did not start');
       const run = {start: audio.currentTime + .035, end: selection.end, offset: initial,
         speed: rate, preview, output: audio.createGain(), nodes: new Set(), timer: 0};
       run.output.connect(audio.destination);
@@ -4452,7 +4547,7 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     const controller=new AbortController();midiAbort=controller;
     const timer=setTimeout(()=>controller.abort(),20000);
     loadMidi(number,controller.signal)
-      .then(parsed=>{if(token===midiLookup)applyScore(String(number),parsed,number);})
+      .then(parsed=>{if(token===midiLookup && !(active && score))applyScore(String(number),parsed,number);})
       .catch(e=>{if(token===midiLookup){console.warn('MIDI '+number,e);applyScore(key,scores[key]||null,number);}})
       .finally(()=>clearTimeout(timer));
   };
