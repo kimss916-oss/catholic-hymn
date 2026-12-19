@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.115-TEST">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.117">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -756,7 +756,7 @@ header p{color:#d6eae3 !important;}
 @media(min-width:700px){#monthList .month-card:has(.future-mass-actions) .month-head{padding-right:235px;min-height:38px}#monthList .month-card .future-mass-actions{position:absolute;right:14px;top:12px;margin:0}}
 /* V3.23.38: unobtrusive version footer on home screens */
 .app-version-footer{padding:22px 12px 28px;text-align:center;font-size:11px;font-weight:400;color:#a3aab3;letter-spacing:.2px;user-select:text}
-/* V3.23.38 TEST: 오늘의 성가 두 버튼 */
+/* V3.23.38: 오늘의 성가 두 버튼 */
 .today-mass-actions{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:0 0 12px;flex-wrap:wrap}
 .today-mass-actions button{border:1px solid #075c4e;border-radius:6px;padding:8px 12px;font-size:13px;font-weight:800;color:#075c4e;background:#fff;cursor:pointer}
 .today-mass-actions button.active{background:#075c4e;color:#fff}
@@ -807,7 +807,7 @@ header p{color:#d6eae3 !important;}
 .psalm-convert .convert-page a{display:inline-block;text-decoration:none;background:#075c4e;color:#fff;border-radius:8px;padding:9px 12px;font-size:13px;font-weight:800}
 .psalm-convert #psalmConvertStatus{white-space:pre-line;line-height:1.5;font-size:13px;margin-top:10px}
 @media(max-width:500px){.psalm-convert .convert-controls{grid-template-columns:1fr}}
-/* V3.23.60-TEST: 화답송 악보 보기 버튼을 일반 성가 버튼과 동일한 중립색으로 통일 */
+/* V3.23.60: 화답송 악보 보기 버튼을 일반 성가 버튼과 동일한 중립색으로 통일 */
 .psalm-open-btn,
 .today-highlight .song-box .psalm-open-btn {
   background:#fff !important;
@@ -818,7 +818,7 @@ header p{color:#d6eae3 !important;}
 .psalm-open-btn:hover { background:#f7f8fb !important; }
 .psalm-open-btn:focus-visible { outline:2px solid #075c4e; outline-offset:2px; }
 
-/* V3.23.62 TEST: 복수 성가번호 버튼 겹침 방지 (표시 CSS만 수정) */
+/* V3.23.62: 복수 성가번호 버튼 겹침 방지 (표시 CSS만 수정) */
 .today-highlight .song-box .song-buttons,
 #monthList .month-card .song-box .song-buttons {
   display:flex !important;
@@ -851,7 +851,7 @@ header p{color:#d6eae3 !important;}
   }
 }
 
-/* V3.23.62 TEST: 독립 번호 버튼의 겹침 방지 - 모든 뷰포트 공통 */
+/* V3.23.62: 독립 번호 버튼의 겹침 방지 - 모든 뷰포트 공통 */
 .today-highlight .song-box .song-buttons,
 #monthList .month-card .song-box .song-buttons {
   display:flex !important;
@@ -1315,7 +1315,7 @@ header p{color:#d6eae3 !important;}
   </div>
   <div id="statsHistory" class="stats-history" style="display:none"></div>
 </div>
-<footer class="app-version-footer" aria-label="앱 버전">V3.23.115-TEST</footer>
+<footer class="app-version-footer" aria-label="앱 버전">V3.23.117</footer>
 </section>
 <section id="viewer" class="viewer">
 <div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button type="button" id="scoreListen" aria-expanded="false" aria-controls="scorePlayer" hidden>♪ 음 듣기</button><a id="scoreOfficialAudio" target="_blank" rel="noopener" hidden>굿뉴스 음원</a><button onclick="full();event.stopPropagation()">전체화면</button></div>
@@ -2323,7 +2323,7 @@ function openFutureMassHymn(n,date,mode){
  accompMassOpen=mode==='accomp'&&accompMassAuthorized;
  openHymn(n,0,'schedule',dayHymnSequence(d,true));
 }
-/* V3.23.97-TEST: 통합 PWA 세션으로 서버 권한 확인. 공개 GitHub 파일에 토큰 보관 금지. */
+/* V3.23.97: 통합 PWA 세션으로 서버 권한 확인. 공개 GitHub 파일에 토큰 보관 금지. */
 let hymnEditAccess={canEdit:false,full:false,today:''};
 let hymnEditCurrentDate='',hymnEditExpected=null,hymnEditLoading=false;
 const hymnEditPending=new Map();
@@ -2515,7 +2515,7 @@ function openTodayMassHymn(n){
  if(!d||now.getFullYear()!==monthlyData.year||now.getMonth()+1!==monthlyData.month)return;
  openHymn(n,0,'schedule',dayHymnSequence(d,massSongsVisible||accompMassOpen));
 }
-// V3.23.40 TEST: 기본값 거부. 검증된 통합 PWA 세션 연동 전에는 표시하지 않음.
+// V3.23.40: 기본값 거부. 검증된 통합 PWA 세션 연동 전에는 표시하지 않음.
 let accompMassAuthorized=false;
 let accompMassOpen=false;
 // 향후 통합 PWA의 검증된 권한 응답에서만 호출하도록 연결할 함수.
@@ -2905,7 +2905,7 @@ function showToday(){
 }
 renderCategoryButtons();
 
-/* V3.23.60-TEST: HYMN_SCHEDULE 읽기 전용 연동. 기존 HTML은 장애 시 백업. */
+/* V3.23.60: HYMN_SCHEDULE 읽기 전용 연동. 기존 HTML은 장애 시 백업. */
 const HYMN_SCHEDULE_API=PSALM_REMOTE_URL.replace(/([?&])action=psalmMappings(?:&|$)/,'$1').replace(/[?&]$/,'');
 const hymnScheduleRequests=new Map();
 const hymnScheduleLoaded=new Set();
@@ -3007,7 +3007,7 @@ window.addEventListener('load',()=>{
   monthlyArchive.forEach(p=>loadHymnScheduleMonth(Number(p.year),Number(p.month)));
 });
 
-/* V3.23.30 TEST: 검색/성가표 독립 스크롤 기억 */
+/* V3.23.30: 검색/성가표 독립 스크롤 기억 */
 const pungMuTabScroll={search:0,month:0};
 let pungMuCurrentTab='search';
 function pungMuCaptureScroll(){
@@ -3159,7 +3159,7 @@ async function loadPsalmSearchManifest(){
 }
 </script>
 <script>
-/* V3.23.40 TEST: 통합 PWA 내부 iframe에서만 권한 응답 수신 */
+/* V3.23.40: 통합 PWA 내부 iframe에서만 권한 응답 수신 */
 (function(){
  const allowedOrigin='https://script.google.com';
  const allowedGoogleusercontent='https://script.googleusercontent.com';
@@ -3224,7 +3224,7 @@ window.addEventListener('load',function(){
 });
 </script>
 <script>
-/* V3.23.97-TEST: 로그인 사용자별 성가 즐겨찾기 */
+/* V3.23.97: 로그인 사용자별 성가 즐겨찾기 */
 function favoriteRow(h){
  if(!h)return '';
  const n=Number(h.number),star=favoriteEnabled?`<button type="button" class="fav-star ${favoriteNumbers.has(n)?'selected':''}" aria-label="${n}번 즐겨찾기 ${favoriteNumbers.has(n)?'해제':'등록'}" onclick="toggleFavorite(${n})" ${favoriteBusy.has(n)?'disabled':''}>${favoriteNumbers.has(n)?'★':'☆'}</button>`:'';
@@ -3639,20 +3639,65 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     const key = first ? String(Number(first[1])) : '';
     return Object.hasOwn(scores, key) ? key : '';
   }
-  window.refreshScoreAudio = (hymn, psalm) => {
-    const next = (hymn && scoreFor(hymn, psalm)) || '';
-    const first = hymn && !psalm && /^hymns\/(\d+)_1\.webp$/.exec(hymn.pages[0]);
+  function decodeMidi(buffer, previous) {
+    const a = new Uint8Array(buffer), d = new DataView(buffer);
+    const tag = p => String.fromCharCode(...a.slice(p,p+4));
+    if(a.length<14 || tag(0)!=='MThd') throw Error('MIDI header');
+    const format=d.getUint16(8), count=d.getUint16(10), ppq=d.getUint16(12);
+    if(format>1 || !ppq || ppq&32768) throw Error('MIDI format');
+    let p=8+d.getUint32(4), tempos=[[0,500000]], tracks=[];
+    for(let i=0;i<count;i++) {
+      if(p+8>a.length || tag(p)!=='MTrk') throw Error('MIDI track');
+      const end=p+8+d.getUint32(p+4); p+=8;
+      if(end>a.length) throw Error('MIDI length');
+      let tick=0, running=0, name='', notes=[], held=new Map();
+      const byte=()=>{if(p>=end) throw Error('MIDI truncated'); return a[p++];};
+      const vlq=()=>{let n=0;for(let j=0;j<4;j++){const b=byte();n=n*128+(b&127);if(!(b&128))return n;}throw Error('MIDI VLQ');};
+      while(p<end){
+        tick+=vlq(); let status=byte();
+        if(status<128){if(!running)throw Error('MIDI status');p--;status=running;}
+        if(status===255){const type=byte(), len=vlq();if(p+len>end)throw Error('MIDI meta');
+          if(type===3)name=new TextDecoder().decode(a.slice(p,p+len));
+          if(type===81&&len===3){const t=a[p]*65536+a[p+1]*256+a[p+2];if(t)tempos.push([tick,t]);}
+          p+=len;if(type===47)break;continue;
+        }
+        if(status===240||status===247){const len=vlq();p+=len;if(p>end)throw Error('MIDI sysex');running=0;continue;}
+        if(status>=240)throw Error('MIDI event');running=status;
+        const kind=status&240, ch=status&15, n=byte(), v=(kind===192||kind===208)?0:byte();
+        if(n>127||v>127)throw Error('MIDI data');
+        const key=ch*128+n;
+        if(kind===144&&v){if(!held.has(key))held.set(key,[]);held.get(key).push(tick);}
+        else if(kind===128||kind===144){const q=held.get(key);if(q?.length){const start=q.shift();if(tick>start)notes.push([start,tick,n,ch]);}}
+      }
+      if(notes.length)tracks.push({name,notes});p=end;
+    }
+    tempos.sort((x,y)=>x[0]-y[0]);let map=[],last=0,seconds=0,tempo=500000;
+    for(const [t,v] of tempos){seconds+=(t-last)*tempo/ppq/1e6;map.push([t,seconds,v]);last=t;tempo=v;}
+    const sec=t=>{let j=map.length-1;while(j>0&&map[j][0]>t)j--;const [k,s,v]=map[j];return s+(t-k)*v/ppq/1e6;};
+    if(tracks.length===1){const channels=[...new Set(tracks[0].notes.map(n=>n[3]))];if(channels.length>1)tracks=channels.map(ch=>({name:'',notes:tracks[0].notes.filter(n=>n[3]===ch)}));}
+    const ids=['s','a','t','b'], names=['소프라노','알토','테너','베이스'];
+    const parts=tracks.map((tr,i)=>{const named=[/soprano|소프라노/i,/alto|알토/i,/tenor|테너/i,/bass|베이스/i].findIndex(r=>r.test(tr.name));const j=named>=0?named:i;return {id:ids[j]||'p'+i,name:names[j]||tr.name||'성부 '+(i+1),notes:tr.notes.map(([x,y,n])=>[sec(x),sec(y)-sec(x),n]).sort((x,y)=>x[0]-y[0])};});
+    if(!parts.length||new Set(parts.map(x=>x.id)).size!==parts.length)throw Error('MIDI parts');
+    const end=Math.max(...parts.flatMap(v=>v.notes.map(n=>n[0]+n[1])));
+    const initial=map.filter(x=>x[0]===0).at(-1)[2];
+    const unit=previous?.beatUnit||'quarter';const factors={whole:4,half:2,quarter:1,eighth:.5,'16th':.25};
+    const factor=(factors[unit.replace('dotted-','')]||1)*(unit.startsWith('dotted-')?1.5:1);
+    const beatBpm=Math.round(60000000/initial/factor);
+    if(beatBpm<30||beatBpm>220)throw Error('MIDI tempo range');
+    return {beatBpm,beatUnit:unit,tempoSource:'practice',info:'자체 MIDI 파일',parts,sections:[{name:'곡 전체',start:0,end}]};
+  }
+  let midiLookup=0, midiAbort=null;
+  function applyScore(next, selected, number) {
     const official = control('scoreOfficialAudio');
-    const number = first ? Number(first[1]) : 0;
     official.hidden = Boolean(next) || number < 1 || number > 528;
     if (!official.hidden) official.href =
       'https://maria.catholic.or.kr/sungga/search/sungga_view.asp?ctxtIndex=' + number;
     else official.removeAttribute('href');
-    if (next === scoreKey) return;
+    if (next === scoreKey && selected === score) return;
     stop();
     scoreView++;
     scoreKey = next;
-    score = scores[next] || null;
+    score = selected || null;
     setPanel(false);
     listen.hidden = !score;
     if (!score) return;
@@ -3671,6 +3716,44 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     updateTempo();
     reset();
     void loadTempo(scoreKey);
+  }
+  const midiRoot='https://kimss916-oss.github.io/catholic-hymn/midi/';
+  async function loadMidi(number, signal) {
+    const file=String(number).padStart(3,'0')+'.mid';
+    const urls=[new URL('midi/'+file,document.baseURI).href,midiRoot+file];
+    let last;
+    for(const url of new Set(urls)) {
+      try {
+        const r=await fetch(url,{signal,cache:'no-store'});
+        if(!r.ok)throw Error('HTTP '+r.status);
+        return decodeMidi(await r.arrayBuffer(),scores[String(number)]);
+      } catch(e) {last=e;if(signal.aborted)throw e;}
+    }
+    throw last;
+  }
+  window.auditHymnMidi=async (numbers=Array.from({length:528},(_,i)=>i+1))=>{
+    const results=[];let cursor=0;
+    await Promise.all(Array.from({length:6},async()=>{while(cursor<numbers.length){
+      const number=numbers[cursor++];const c=new AbortController();const timer=setTimeout(()=>c.abort(),20000);
+      try {const parsed=await loadMidi(number,c.signal);results.push({number,status:'OK',parts:parsed.parts.length});}
+      catch(e){results.push({number,status:String(e.message||e)});}finally{clearTimeout(timer);}
+    }}));results.sort((a,b)=>a.number-b.number);console.table(results);return results;
+  };
+  window.refreshScoreAudio = (hymn, psalm) => {
+    const token=++midiLookup;
+    midiAbort?.abort();
+    const key=(hymn && scoreFor(hymn,psalm))||'';
+    const first=hymn && !psalm && /(?:^|\/)hymns\/(\d+)_\d+\.webp(?:[?#].*)?$/i.exec(hymn.pages[0]);
+    const number=first?Number(first[1]):0;
+    applyScore(key,scores[key]||null,number);
+    if(number<1||number>528)return;
+    const official=control('scoreOfficialAudio');official.hidden=true;
+    const controller=new AbortController();midiAbort=controller;
+    const timer=setTimeout(()=>controller.abort(),20000);
+    loadMidi(number,controller.signal)
+      .then(parsed=>{if(token===midiLookup)applyScore(String(number),parsed,number);})
+      .catch(e=>{if(token===midiLookup){console.warn('MIDI '+number,e);applyScore(key,scores[key]||null,number);}})
+      .finally(()=>clearTimeout(timer));
   };
   window.syncScoreAudioControls = () => setPlaying(Boolean(active && !active.preview));
   listen.addEventListener('click', () => setPanel(panel.hidden));
