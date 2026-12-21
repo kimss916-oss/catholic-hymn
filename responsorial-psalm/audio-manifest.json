@@ -10,5 +10,209 @@
   "responsorial-psalm/common/천주의 성모 마리아 대축일_공통.webp": {
     "key": "psalm-mary-mother-of-god-common",
     "file": "responsorial-psalm/common/audio/mary-mother-of-god/score.json"
+  },
+  "responsorial-psalm/year-b/대림 제1주일_나해.webp": {
+    "key": "psalm-advent-1-year-b",
+    "file": "responsorial-psalm/year-b/audio/advent-1/score.json"
+  },
+  "responsorial-psalm/year-b/대림 제2주일_나해.webp": {
+    "key": "psalm-advent-2-year-b",
+    "file": "responsorial-psalm/year-b/audio/advent-2/score.json"
+  },
+  "responsorial-psalm/year-b/대림 제3주일_나해.webp": {
+    "key": "psalm-advent-3-year-b",
+    "file": "responsorial-psalm/year-b/audio/advent-3/score.json"
+  },
+  "responsorial-psalm/year-b/대림 제4주일_나해.webp": {
+    "key": "psalm-advent-4-year-b",
+    "file": "responsorial-psalm/year-b/audio/advent-4/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제15주일_나해.webp": {
+    "key": "psalm-ordinary-15-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-15/score.json"
+  },
+  "responsorial-psalm/year-b/주님 세례 축일_나해.webp": {
+    "key": "psalm-baptism-of-the-lord-year-b",
+    "file": "responsorial-psalm/year-b/audio/baptism-of-the-lord/score.json"
+  },
+  "responsorial-psalm/year-b/부활 제2주일_나해.webp": {
+    "key": "psalm-easter-2-year-b",
+    "file": "responsorial-psalm/year-b/audio/easter-2/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제10주일_나해.webp": {
+    "key": "psalm-ordinary-10-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-10/score.json"
+  },
+  "responsorial-psalm/year-b/예수 성심 대축일_나해.webp": {
+    "key": "psalm-sacred-heart-year-b",
+    "file": "responsorial-psalm/year-b/audio/sacred-heart/score.json"
+  },
+  "responsorial-psalm/year-b/사순 제5주일_나해.webp": {
+    "key": "psalm-lent-5-year-b",
+    "file": "responsorial-psalm/year-b/audio/lent-5/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제11주일_나해.webp": {
+    "key": "psalm-ordinary-11-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-11/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제25주일_나해.webp": {
+    "key": "psalm-ordinary-25-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-25/score.json"
+  },
+  "responsorial-psalm/year-b/온 누리의 임금이신 우리 주 그리스도왕 대축일_나해.webp": {
+    "key": "psalm-christ-the-king-year-b",
+    "file": "responsorial-psalm/year-b/audio/christ-the-king/score.json"
+  },
+  "responsorial-psalm/year-b/부활 제3주일_나해.webp": {
+    "key": "psalm-easter-3-year-b",
+    "file": "responsorial-psalm/year-b/audio/easter-3/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제3주일_나해.webp": {
+    "key": "psalm-ordinary-3-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-3/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제8주일_나해.webp": {
+    "key": "psalm-ordinary-8-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-8/score.json"
+  },
+  "responsorial-psalm/year-b/부활 제5주일_나해.webp": {
+    "key": "psalm-easter-5-year-b",
+    "file": "responsorial-psalm/year-b/audio/easter-5/score.json"
+  },
+  "responsorial-psalm/year-b/사순 제3주일_나해.webp": {
+    "key": "psalm-lent-3-year-b",
+    "file": "responsorial-psalm/year-b/audio/lent-3/score.json"
+  },
+  "responsorial-psalm/year-b/삼위일체 대축일_나해.webp": {
+    "key": "psalm-trinity-year-b",
+    "file": "responsorial-psalm/year-b/audio/trinity/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제18주일_나해.webp": {
+    "key": "psalm-ordinary-18-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-18/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제21주일_나해.webp": {
+    "key": "psalm-ordinary-21-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-21/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제7주일_나해.webp": {
+    "key": "psalm-ordinary-7-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-7/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제13주일_나해.webp": {
+    "key": "psalm-ordinary-13-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-13/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제23주일_나해.webp": {
+    "key": "psalm-ordinary-23-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-23/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제9주일_나해.webp": {
+    "key": "psalm-ordinary-9-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-9/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제32주일_나해.webp": {
+    "key": "psalm-ordinary-32-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-32/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제16주일_나해.webp": {
+    "key": "psalm-ordinary-16-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-16/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제17주일_나해.webp": {
+    "key": "psalm-ordinary-17-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-17/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제27주일_나해.webp": {
+    "key": "psalm-ordinary-27-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-27/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제28주일_나해.webp": {
+    "key": "psalm-ordinary-28-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-28/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제2주일_나해.webp": {
+    "key": "psalm-ordinary-2-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-2/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제31주일_나해.webp": {
+    "key": "psalm-ordinary-31-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-31/score.json"
+  },
+  "responsorial-psalm/year-b/그리스도의 성체 성혈 대축일_나해.webp": {
+    "key": "psalm-corpus-christi-year-b",
+    "file": "responsorial-psalm/year-b/audio/corpus-christi/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제12주일_나해.webp": {
+    "key": "psalm-ordinary-12-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-12/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제20주일_나해.webp": {
+    "key": "psalm-ordinary-20-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-20/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제22주일_나해.webp": {
+    "key": "psalm-ordinary-22-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-22/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제33주일_나해.webp": {
+    "key": "psalm-ordinary-33-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-33/score.json"
+  },
+  "responsorial-psalm/year-b/사순 제1주일_나해.webp": {
+    "key": "psalm-lent-1-year-b",
+    "file": "responsorial-psalm/year-b/audio/lent-1/score.json"
+  },
+  "responsorial-psalm/year-b/사순 제2주일_나해.webp": {
+    "key": "psalm-lent-2-year-b",
+    "file": "responsorial-psalm/year-b/audio/lent-2/score.json"
+  },
+  "responsorial-psalm/year-b/사순 제4주일_나해.webp": {
+    "key": "psalm-lent-4-year-b",
+    "file": "responsorial-psalm/year-b/audio/lent-4/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제14주일_나해.webp": {
+    "key": "psalm-ordinary-14-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-14/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제19주일_나해.webp": {
+    "key": "psalm-ordinary-19-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-19/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제24주일_나해.webp": {
+    "key": "psalm-ordinary-24-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-24/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제29주일_나해.webp": {
+    "key": "psalm-ordinary-29-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-29/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제4주일_나해.webp": {
+    "key": "psalm-ordinary-4-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-4/score.json"
+  },
+  "responsorial-psalm/year-b/부활 제4주일_나해.webp": {
+    "key": "psalm-easter-4-year-b",
+    "file": "responsorial-psalm/year-b/audio/easter-4/score.json"
+  },
+  "responsorial-psalm/year-b/부활 제6주일_나해.webp": {
+    "key": "psalm-easter-6-year-b",
+    "file": "responsorial-psalm/year-b/audio/easter-6/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제26주일_나해.webp": {
+    "key": "psalm-ordinary-26-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-26/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제30주일_나해.webp": {
+    "key": "psalm-ordinary-30-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-30/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제5주일_나해.webp": {
+    "key": "psalm-ordinary-5-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-5/score.json"
+  },
+  "responsorial-psalm/year-b/연중 제6주일_나해.webp": {
+    "key": "psalm-ordinary-6-year-b",
+    "file": "responsorial-psalm/year-b/audio/ordinary-6/score.json"
   }
 }
