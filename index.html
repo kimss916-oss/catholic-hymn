@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.124">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.125">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -1315,7 +1315,7 @@ header p{color:#d6eae3 !important;}
   </div>
   <div id="statsHistory" class="stats-history" style="display:none"></div>
 </div>
-<footer class="app-version-footer" aria-label="앱 버전">V3.23.124</footer>
+<footer class="app-version-footer" aria-label="앱 버전">V3.23.125</footer>
 </section>
 <section id="viewer" class="viewer">
 <div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button type="button" id="scoreListen" aria-expanded="false" aria-controls="scorePlayer" hidden>♪ 음 듣기</button><a id="scoreOfficialAudio" target="_blank" rel="noopener" hidden>굿뉴스 음원</a><button onclick="full();event.stopPropagation()">전체화면</button></div>
@@ -1408,7 +1408,7 @@ header p{color:#d6eae3 !important;}
 </section>
 </main></div>
 <script>
-const ASSET_VERSION="323124";
+const ASSET_VERSION="323125";
 function assetUrl(src){
  const version=src.endsWith("hymns/hymns/528_2.webp")?"528p2-20261221":ASSET_VERSION;
  return src + (src.includes("?")?"&":"?") + "v=" + version;
@@ -4320,8 +4320,8 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
   function tone(run, start, duration, midi, volume) {
     const osc = audio.createOscillator();
     const envelope = audio.createGain();
-    const fade = Math.min(duration / 3, .055);
-    osc.type = 'triangle';
+    const fade = Math.min(duration / 3, run.softTone ? .075 : .055);
+    osc.type = run.softTone ? 'sine' : 'triangle';
     osc.frequency.value = 440 * 2 ** ((midi - 69) / 12);
     envelope.gain.setValueAtTime(0, start);
     envelope.gain.linearRampToValueAtTime(volume, start + fade);
@@ -4339,14 +4339,19 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const nativeScoreAudio = useNativeScoreAudio ? new Audio() : null;
 
-  function scoreWave(voices, initial, end, rate, preview) {
+  function scoreVoiceVolume(voices, softTone) {
+    if (softTone) return voices.length > 1 ? .085 : .22;
+    return voices.length > 1 ? .13 : .26;
+  }
+
+  function scoreWave(voices, initial, end, rate, preview, softTone) {
     const sampleRate = 22050;
     const length = Math.ceil((preview ? .9 : (end - initial) / rate) * sampleRate);
     if (!Number.isSafeInteger(length) || length < 1 || length > sampleRate * 600) {
       throw new Error('지원하지 않는 재생 길이입니다.');
     }
     const mix = new Float32Array(length);
-    const volume = voices.length > 1 ? .13 : .26;
+    const volume = scoreVoiceVolume(voices, softTone);
     for (const notes of voices) {
       const events = preview ? notes.slice(0, 1) : notes;
       for (const [onset, duration, midi] of events) {
@@ -4358,12 +4363,13 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
           Math.max(.02, durationSeconds - Math.min(.026, durationSeconds / 6));
         const from = preview ? 0 : Math.round((startAt - initial) / rate * sampleRate);
         const to = Math.min(length, from + Math.round(sounding * sampleRate));
-        const fade = Math.max(1, Math.min((to - from) / 3, .055 * sampleRate));
+        const fade = Math.max(1, Math.min((to - from) / 3, (softTone ? .075 : .055) * sampleRate));
         const step = 440 * 2 ** ((midi - 69) / 12) / sampleRate;
         let phase = 0;
         for (let i = from; i < to; ++i) {
           const gain = Math.min(1, (i - from) / fade, (to - 1 - i) / fade);
-          mix[i] += (1 - 4 * Math.abs(phase - .5)) * volume * gain;
+          const sample = softTone ? Math.sin(2 * Math.PI * phase) : 1 - 4 * Math.abs(phase - .5);
+          mix[i] += sample * volume * gain;
           phase = (phase + step) % 1;
         }
       }
@@ -4387,7 +4393,7 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
 
   function startNativeScoreAudio(selection, voices, initial, rate, preview, foldSettings) {
     const media = nativeScoreAudio;
-    const url = URL.createObjectURL(scoreWave(voices, initial, selection.end, rate, preview));
+    const url = URL.createObjectURL(scoreWave(voices, initial, selection.end, rate, preview, scoreKey === '284'));
     const run = {media, url, end:selection.end, offset:initial, speed:rate, preview, timer:0};
     active = run;
     const fail = () => {
@@ -4436,10 +4442,11 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
       if (token !== request) return;
       if (audio.state !== 'running') throw new Error('audio context did not start');
       const run = {start: audio.currentTime + .035, end: selection.end, offset: initial,
-        speed: rate, preview, output: audio.createGain(), nodes: new Set(), timer: 0};
+        speed: rate, preview, softTone: scoreKey === '284',
+        output: audio.createGain(), nodes: new Set(), timer: 0};
       run.output.connect(audio.destination);
       active = run;
-      const volume = voices.length > 1 ? .13 : .26;
+      const volume = scoreVoiceVolume(voices, run.softTone);
       if (preview) {
         for (const notes of voices) {
           if (notes.length) tone(run, run.start, .9, notes[0][2], volume);
@@ -4552,7 +4559,7 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     if(beatBpm<30||beatBpm>220)throw Error('MIDI tempo range');
     return {beatBpm,beatUnit:unit,tempoSource:'practice',info:'자체 MIDI 파일',parts,sections:[{name:'곡 전체',start:0,end}]};
   }
-  let midiLookup=0, midiAbort=null;
+  let midiLookup=0, midiAbort=null, audioScoreIdentity='';
   function applyScore(next, selected, number) {
     const official = control('scoreOfficialAudio');
     official.hidden = Boolean(next) || number < 1 || number > 528;
@@ -4607,10 +4614,14 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     }}));results.sort((a,b)=>a.number-b.number);console.table(results);return results;
   };
   window.refreshScoreAudio = (hymn, psalm) => {
+    const firstPage = hymn?.pages?.[0] || '';
+    const number = psalm ? 0 : hymnNumber(hymn);
+    const identity = hymn ? (psalm ? 'psalm:' : 'hymn:' + number + ':') + firstPage : '';
+    if (identity === audioScoreIdentity) return;
+    audioScoreIdentity = identity;
     const token=++midiLookup;
     midiAbort?.abort();
     const key=(hymn && scoreFor(hymn,psalm))||'';
-    const number = psalm ? 0 : hymnNumber(hymn);
     if (hymn && psalm) {
       const cached = psalmAudioCache.get(psalmAudioPath(hymn));
       if (cached && active && scoreKey === cached.key) return;
