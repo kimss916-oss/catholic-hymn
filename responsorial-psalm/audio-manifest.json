@@ -1,0 +1,14 @@
+{
+  "responsorial-psalm/common/예수 성탄 대축일 밤미사_공통.webp": {
+    "key": "psalm-christmas-night-common",
+    "file": "responsorial-psalm/common/audio/christmas-night/score.json"
+  },
+  "responsorial-psalm/common/예수 성탄 대축일 낮미사_공통.webp": {
+    "key": "psalm-christmas-day-common",
+    "file": "responsorial-psalm/common/audio/christmas-day/score.json"
+  },
+  "responsorial-psalm/common/천주의 성모 마리아 대축일_공통.webp": {
+    "key": "psalm-mary-mother-of-god-common",
+    "file": "responsorial-psalm/common/audio/mary-mother-of-god/score.json"
+  }
+}
