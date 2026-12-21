@@ -214,5 +214,13 @@
   "responsorial-psalm/year-b/연중 제6주일_나해.webp": {
     "key": "psalm-ordinary-6-year-b",
     "file": "responsorial-psalm/year-b/audio/ordinary-6/score.json"
+  },
+  "responsorial-psalm/common/주님 공현 대축일_공통.webp": {
+    "key": "psalm-epiphany-common",
+    "file": "responsorial-psalm/common/audio/epiphany/score.json"
+  },
+  "responsorial-psalm/common/주님 봉헌 축일_공통.webp": {
+    "key": "psalm-presentation-common",
+    "file": "responsorial-psalm/common/audio/presentation/score.json"
   }
 }

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.128">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.129">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -1315,7 +1315,7 @@ header p{color:#d6eae3 !important;}
   </div>
   <div id="statsHistory" class="stats-history" style="display:none"></div>
 </div>
-<footer class="app-version-footer" aria-label="앱 버전">V3.23.128</footer>
+<footer class="app-version-footer" aria-label="앱 버전">V3.23.129</footer>
 </section>
 <section id="viewer" class="viewer">
 <div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button type="button" id="scoreListen" aria-expanded="false" aria-controls="scorePlayer" hidden>♪ 음 듣기</button><a id="scoreOfficialAudio" target="_blank" rel="noopener" hidden>굿뉴스 음원</a><button onclick="full();event.stopPropagation()">전체화면</button></div>
@@ -1408,7 +1408,7 @@ header p{color:#d6eae3 !important;}
 </section>
 </main></div>
 <script>
-const ASSET_VERSION="323128";
+const ASSET_VERSION="323129";
 function assetUrl(src){
  const version=src.endsWith("hymns/hymns/528_2.webp")?"528p2-20261221":ASSET_VERSION;
  return src + (src.includes("?")?"&":"?") + "v=" + version;
@@ -4417,7 +4417,7 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
   function startNativeScoreAudio(selection, voices, initial, rate, preview, foldSettings) {
     const media = nativeScoreAudio;
     const longScore = scoreKey === '295';
-    const softTone = longScore || scoreKey === '284';
+    const softTone = longScore || scoreKey === '284' || scoreKey.startsWith('psalm-');
     const url = URL.createObjectURL(scoreWave(voices, initial, selection.end, rate, preview, softTone, longScore));
     const run = {media, url, end:selection.end, offset:initial, speed:rate, preview, timer:0};
     active = run;
@@ -4488,7 +4488,7 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
       if (audio.state !== 'running') throw new Error('audio context did not start');
       const longScore = scoreKey === '295';
       const run = {start: audio.currentTime + .035, end: selection.end, offset: initial,
-        speed: rate, preview, softTone: longScore || scoreKey === '284',
+        speed: rate, preview, softTone: longScore || scoreKey === '284' || scoreKey.startsWith('psalm-'),
         output: audio.createGain(), nodes: new Set(), timer: 0};
       run.output.connect(audio.destination);
       active = run;
