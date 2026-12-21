@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.125">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.126">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -1315,7 +1315,7 @@ header p{color:#d6eae3 !important;}
   </div>
   <div id="statsHistory" class="stats-history" style="display:none"></div>
 </div>
-<footer class="app-version-footer" aria-label="앱 버전">V3.23.125</footer>
+<footer class="app-version-footer" aria-label="앱 버전">V3.23.126</footer>
 </section>
 <section id="viewer" class="viewer">
 <div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button type="button" id="scoreListen" aria-expanded="false" aria-controls="scorePlayer" hidden>♪ 음 듣기</button><a id="scoreOfficialAudio" target="_blank" rel="noopener" hidden>굿뉴스 음원</a><button onclick="full();event.stopPropagation()">전체화면</button></div>
@@ -1408,7 +1408,7 @@ header p{color:#d6eae3 !important;}
 </section>
 </main></div>
 <script>
-const ASSET_VERSION="323125";
+const ASSET_VERSION="323126";
 function assetUrl(src){
  const version=src.endsWith("hymns/hymns/528_2.webp")?"528p2-20261221":ASSET_VERSION;
  return src + (src.includes("?")?"&":"?") + "v=" + version;
@@ -4315,7 +4315,19 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
   }
   function selectedEvents() {
     const voices = part.value === 'all' ? score.parts : score.parts.filter(voice => voice.id === part.value);
-    return voices.map(voice => voice.notes.filter(([start, duration]) => start < range().end && start + duration > range().start));
+    const selection = range();
+    const notesByVoice = voices.map(voice => voice.notes.filter(([start, duration]) =>
+      start < selection.end && start + duration > selection.start));
+    if (scoreKey !== '295' || part.value !== 'all') return notesByVoice;
+
+    // The litany doubles the melody in the right-hand track. Play exact overlaps once.
+    const seen = new Set();
+    return notesByVoice.map(notes => notes.filter(note => {
+      const key = note.join(',');
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })).filter(notes => notes.length);
   }
   function tone(run, start, duration, midi, volume) {
     const osc = audio.createOscillator();
@@ -4344,10 +4356,11 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     return voices.length > 1 ? .13 : .26;
   }
 
-  function scoreWave(voices, initial, end, rate, preview, softTone) {
-    const sampleRate = 22050;
+  function scoreWave(voices, initial, end, rate, preview, softTone, longScore = false) {
+    const sampleRate = longScore ? 11025 : 22050;
+    const maxSeconds = longScore ? 2400 : 600;
     const length = Math.ceil((preview ? .9 : (end - initial) / rate) * sampleRate);
-    if (!Number.isSafeInteger(length) || length < 1 || length > sampleRate * 600) {
+    if (!Number.isSafeInteger(length) || length < 1 || length > sampleRate * maxSeconds) {
       throw new Error('지원하지 않는 재생 길이입니다.');
     }
     const mix = new Float32Array(length);
@@ -4393,7 +4406,9 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
 
   function startNativeScoreAudio(selection, voices, initial, rate, preview, foldSettings) {
     const media = nativeScoreAudio;
-    const url = URL.createObjectURL(scoreWave(voices, initial, selection.end, rate, preview, scoreKey === '284'));
+    const longScore = scoreKey === '295';
+    const softTone = longScore || scoreKey === '284';
+    const url = URL.createObjectURL(scoreWave(voices, initial, selection.end, rate, preview, softTone, longScore));
     const run = {media, url, end:selection.end, offset:initial, speed:rate, preview, timer:0};
     active = run;
     const fail = () => {
@@ -4419,6 +4434,26 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     }, fail);
   }
 
+  function scheduleLongScore(run, voices, volume) {
+    const notes = voices.flat().sort((a, b) => a[0] - b[0]);
+    let next = 0;
+    return () => {
+      const now = audio.currentTime;
+      const horizon = now + .45;
+      while (next < notes.length) {
+        const [onset, length, midi] = notes[next];
+        const start = run.start + (Math.max(run.offset, onset) - run.offset) / run.speed;
+        if (start > horizon) break;
+        next++;
+        const end = run.start + (Math.min(run.end, onset + length) - run.offset) / run.speed;
+        const startAt = Math.max(now, start);
+        if (end <= startAt) continue;
+        const duration = end - startAt;
+        tone(run, startAt, duration - Math.min(.026, duration / 6), midi, volume);
+      }
+    };
+  }
+
   async function start(preview = false, foldSettings = true) {
     stop();
     setError();
@@ -4441,8 +4476,9 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
       await audio.resume();
       if (token !== request) return;
       if (audio.state !== 'running') throw new Error('audio context did not start');
+      const longScore = scoreKey === '295';
       const run = {start: audio.currentTime + .035, end: selection.end, offset: initial,
-        speed: rate, preview, softTone: scoreKey === '284',
+        speed: rate, preview, softTone: longScore || scoreKey === '284',
         output: audio.createGain(), nodes: new Set(), timer: 0};
       run.output.connect(audio.destination);
       active = run;
@@ -4454,13 +4490,18 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
         run.timer = setTimeout(() => { if (active === run) stop(); }, 1000);
         return;
       }
-      for (const notes of voices) {
-        for (const [onset, length, midi] of notes) {
-          const startAt = Math.max(initial, onset);
-          const endAt = Math.min(selection.end, onset + length);
-          if (endAt <= startAt) continue;
-          const duration = (endAt - startAt) / rate;
-          tone(run, run.start + (startAt - initial) / rate, Math.max(.02, duration - Math.min(.026, duration / 6)), midi, volume);
+      const schedule = longScore ? scheduleLongScore(run, voices, volume) : null;
+      if (schedule) {
+        schedule();
+      } else {
+        for (const notes of voices) {
+          for (const [onset, length, midi] of notes) {
+            const startAt = Math.max(initial, onset);
+            const endAt = Math.min(selection.end, onset + length);
+            if (endAt <= startAt) continue;
+            const duration = (endAt - startAt) / rate;
+            tone(run, run.start + (startAt - initial) / rate, Math.max(.02, duration - Math.min(.026, duration / 6)), midi, volume);
+          }
         }
       }
       if (foldSettings) playbackReady();
@@ -4469,6 +4510,7 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
         const now = position(run);
         progress.value = (now - selection.start) / (selection.end - selection.start);
         if (now >= run.end) { stop(); offset = selection.start; progress.value = 1; }
+        else if (schedule) schedule();
       }, 70);
     } catch (_) {
       if (token !== request) return;
