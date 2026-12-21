@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.126">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.127">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -1315,7 +1315,7 @@ header p{color:#d6eae3 !important;}
   </div>
   <div id="statsHistory" class="stats-history" style="display:none"></div>
 </div>
-<footer class="app-version-footer" aria-label="앱 버전">V3.23.126</footer>
+<footer class="app-version-footer" aria-label="앱 버전">V3.23.127</footer>
 </section>
 <section id="viewer" class="viewer">
 <div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button type="button" id="scoreListen" aria-expanded="false" aria-controls="scorePlayer" hidden>♪ 음 듣기</button><a id="scoreOfficialAudio" target="_blank" rel="noopener" hidden>굿뉴스 음원</a><button onclick="full();event.stopPropagation()">전체화면</button></div>
@@ -1408,7 +1408,7 @@ header p{color:#d6eae3 !important;}
 </section>
 </main></div>
 <script>
-const ASSET_VERSION="323126";
+const ASSET_VERSION="323127";
 function assetUrl(src){
  const version=src.endsWith("hymns/hymns/528_2.webp")?"528p2-20261221":ASSET_VERSION;
  return src + (src.includes("?")?"&":"?") + "v=" + version;
@@ -1502,15 +1502,19 @@ function getHymnSrc(path){
  // V3.16: 같은 파일명으로 악보가 교체되어도 브라우저/PWA 캐시를 우회
  return assetUrl(path);
 }
-function renderHymnPage(){
- const h=currentDisplayedHymn(); if(!h)return;
+function renderScore(){
+ const score=currentDisplayedHymn(); if(!score)return;
+ renderHymnPage(score);
+ window.refreshScoreAudio?.(score, activePsalmScore);
+}
+function renderHymnPage(h=currentDisplayedHymn()){
+ if(!h)return;
  currentPage=Math.max(0,Math.min(currentPage,h.pages.length-1));
  resetScoreZoom();
  imageErrorShown=false; folderHelp.classList.remove('show'); pageImage.style.display='block';
  pageImage.alt=activePsalmScore?`${activePsalmScore.title} ${currentPage+1}페이지`:`${current}번 성가 ${currentPage+1}페이지`;
  pageImage.src=getHymnSrc(h.pages[currentPage]);
  window.refreshHymnMarkup?.();
- window.refreshScoreAudio?.(h, activePsalmScore);
  pageIndicator.textContent=`${currentPage+1} / ${h.pages.length}`;
  vtitle.textContent=activePsalmScore?`${h.title} · ${currentPage+1}/${h.pages.length}`:`${current}번 ${h.title||''}  ·  ${currentPage+1}/${h.pages.length}`;
 }
@@ -1540,7 +1544,7 @@ function openHymn(n,page=0,source='search',sequence=null){
  viewerSequence=Array.isArray(sequence)?sequence.map(Number).filter(x=>hymns[x]):[];
  viewerSeqIndex=viewerSequence.indexOf(Number(n));
  home.classList.add('hidden'); viewer.classList.add('open'); viewer.classList.toggle('schedule-mode',viewerSource==='schedule');
- document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden'; renderHymnPage(); showControls(false); syncFullscreenButton();
+ document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden'; renderScore(); showControls(false); syncFullscreenButton();
  try{localStorage.setItem('lastHymn',n)}catch(e){}
 }
 function finishBack(){
@@ -1561,22 +1565,22 @@ async function back(){
 function moveHymn(d){
  if(activePsalmScore)return;
  let n=current+d; if(n<1)n=528;if(n>528)n=1;
- current=n; currentPage=d<0?((viewerSource==='schedule'&&accompMassOpen&&accompScoreByNumber[n])||hymns[n]).pages.length-1:0; renderHymnPage(); hideControls();
+ current=n; currentPage=d<0?((viewerSource==='schedule'&&accompMassOpen&&accompScoreByNumber[n])||hymns[n]).pages.length-1:0; renderScore(); hideControls();
 }
 function turnPage(d){
  const h=currentDisplayedHymn(); if(!h)return;
  const p=currentPage+d;
- if(p>=0 && p<h.pages.length){currentPage=p;renderHymnPage();return}
+ if(p>=0 && p<h.pages.length){currentPage=p;renderHymnPage(h);return}
  if(viewerSource==='schedule'){
    if(viewerSequence.length>1 && viewerSeqIndex>=0){
      const nextIndex=viewerSeqIndex+(d>0?1:-1);
      if(nextIndex>=0 && nextIndex<viewerSequence.length){
        viewerSeqIndex=nextIndex; current=viewerSequence[viewerSeqIndex];
        currentPage=d>0?0:currentDisplayedHymn().pages.length-1;
-       renderHymnPage(); hideControls(); return;
+       renderScore(); hideControls(); return;
      }
    }
-   currentPage=d>0?h.pages.length-1:0; renderHymnPage(); hideControls(); return;
+   currentPage=d>0?h.pages.length-1:0; renderHymnPage(h); hideControls(); return;
  }
  moveHymn(d>0?1:-1);
 }
@@ -2323,7 +2327,7 @@ function openPsalm(date, ev, forcePreview=false){
  home.classList.add('hidden');viewer.classList.add('open','schedule-mode');
  viewer.classList.remove('fullscreen-mode');
  document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
- renderHymnPage();showControls(false);syncFullscreenButton();
+ renderScore();showControls(false);syncFullscreenButton();
 }
 function verifyPsalmAssets(){
  Object.keys(PSALM_ASSETS).forEach(date=>{
@@ -2498,7 +2502,7 @@ function openNoteScore105(id,lang){
  activePsalmScore={title:score.title+' · '+(lang==='la'?'원어':'한글'),pages:['hymns/'+id+'_'+lang+'.webp']};
  currentPage=0;viewerSource='schedule';viewerSequence=[];viewerSeqIndex=-1;
  home.classList.add('hidden');viewer.classList.add('open','schedule-mode');viewer.classList.remove('fullscreen-mode');
- document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';renderHymnPage();showControls(false);syncFullscreenButton();
+ document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';renderScore();showControls(false);syncFullscreenButton();
 }
 function dayCard(d){
  const has=['입당','봉헌','성체','파견'].some(k=>(d.songs[k]||[]).length)||d.봉헌텍스트||d.extras?.length;
@@ -3169,7 +3173,7 @@ function openPsalmSearchScore(folder,file){
  currentPage=0;viewerSource='psalm-search';viewerSequence=[];viewerSeqIndex=-1;
  home.classList.add('hidden');viewer.classList.add('open');viewer.classList.add('schedule-mode');
  document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
- renderHymnPage();showControls(false);
+ renderScore();showControls(false);
 }
 function showPsalmSearch(){
  updatePsalmSearchDefault();
