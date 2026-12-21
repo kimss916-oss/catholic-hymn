@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.127">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.128">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -1315,7 +1315,7 @@ header p{color:#d6eae3 !important;}
   </div>
   <div id="statsHistory" class="stats-history" style="display:none"></div>
 </div>
-<footer class="app-version-footer" aria-label="앱 버전">V3.23.127</footer>
+<footer class="app-version-footer" aria-label="앱 버전">V3.23.128</footer>
 </section>
 <section id="viewer" class="viewer">
 <div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button type="button" id="scoreListen" aria-expanded="false" aria-controls="scorePlayer" hidden>♪ 음 듣기</button><a id="scoreOfficialAudio" target="_blank" rel="noopener" hidden>굿뉴스 음원</a><button onclick="full();event.stopPropagation()">전체화면</button></div>
@@ -1408,7 +1408,7 @@ header p{color:#d6eae3 !important;}
 </section>
 </main></div>
 <script>
-const ASSET_VERSION="323127";
+const ASSET_VERSION="323128";
 function assetUrl(src){
  const version=src.endsWith("hymns/hymns/528_2.webp")?"528p2-20261221":ASSET_VERSION;
  return src + (src.includes("?")?"&":"?") + "v=" + version;
@@ -4004,7 +4004,7 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
   const psalmFile = 'responsorial-psalm/common/예수 성탄 대축일 밤미사_공통.webp';
   const psalmAudioManifestUrl = 'responsorial-psalm/audio-manifest.json';
   const psalmAudioCache = new Map();
-  let psalmAudioManifest;
+  let psalmAudioManifestRequest;
 
   function psalmAudioPath(hymn) {
     try { return decodeURIComponent(hymn?.pages?.[0] || ''); }
@@ -4012,18 +4012,24 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
   }
 
   function loadPsalmAudioManifest() {
-    if (!psalmAudioManifest) {
+    if (!psalmAudioManifestRequest) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 10000);
-      psalmAudioManifest = fetch(psalmAudioManifestUrl, {signal:controller.signal, cache:'no-cache'})
+      // Share in-flight requests, then let the next uncached score see new uploads.
+      psalmAudioManifestRequest = fetch(assetUrl(psalmAudioManifestUrl), {
+        signal: controller.signal,
+        cache: 'no-store',
+      })
         .then(response => {
           if (!response.ok) throw Error('화답송 음원 목록 HTTP ' + response.status);
           return response.json();
         })
-        .catch(error => { psalmAudioManifest = null; throw error; })
-        .finally(() => clearTimeout(timer));
+        .finally(() => {
+          clearTimeout(timer);
+          psalmAudioManifestRequest = null;
+        });
     }
-    return psalmAudioManifest;
+    return psalmAudioManifestRequest;
   }
 
   async function loadPsalmAudio(hymn, signal) {
