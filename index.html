@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.129">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.130">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -1106,6 +1106,8 @@ header p{color:#d6eae3 !important;}
 }
 #scoreSettings { max-height: min(40vh, 220px); overflow: auto; padding-top: 4px; }
 #scorePlayer label { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 13px; }
+#scorePlayer #scoreBackingLabel[hidden] { display: none; }
+#scorePlayer #scoreBacking { accent-color: #285b50; margin: 0; }
 #scorePlayer label select { min-width: 0; max-width: 100%; }
 .score-choices { display: flex; flex-wrap: wrap; gap: 4px 7px; align-items: center; }
 .score-tempo-save-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 7px; }
@@ -1315,7 +1317,7 @@ header p{color:#d6eae3 !important;}
   </div>
   <div id="statsHistory" class="stats-history" style="display:none"></div>
 </div>
-<footer class="app-version-footer" aria-label="앱 버전">V3.23.129</footer>
+<footer class="app-version-footer" aria-label="앱 버전">V3.23.130</footer>
 </section>
 <section id="viewer" class="viewer">
 <div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button type="button" id="scoreListen" aria-expanded="false" aria-controls="scorePlayer" hidden>♪ 음 듣기</button><a id="scoreOfficialAudio" target="_blank" rel="noopener" hidden>굿뉴스 음원</a><button onclick="full();event.stopPropagation()">전체화면</button></div>
@@ -1384,6 +1386,7 @@ header p{color:#d6eae3 !important;}
     <div class="score-control-grid">
     <div class="score-choices">
       <label>파트 <select id="scorePart"></select></label>
+      <label id="scoreBackingLabel" hidden><input id="scoreBacking" type="checkbox" disabled> 다른 성부 작게 듣기</label>
       <label id="scoreSectionLabel">구간 <select id="scoreSection"></select></label>
     </div>
     <div class="score-commands" role="group" aria-label="빠르기">
@@ -1408,7 +1411,7 @@ header p{color:#d6eae3 !important;}
 </section>
 </main></div>
 <script>
-const ASSET_VERSION="323129";
+const ASSET_VERSION="323130";
 function assetUrl(src){
  const version=src.endsWith("hymns/hymns/528_2.webp")?"528p2-20261221":ASSET_VERSION;
  return src + (src.includes("?")?"&":"?") + "v=" + version;
@@ -3989,6 +3992,8 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
   const settings = control('scoreSettings');
   const saveTempo = control('scoreSaveTempo');
   const part = control('scorePart');
+  const backing = control('scoreBacking');
+  const backingLabel = control('scoreBackingLabel');
   const section = control('scoreSection');
   const speed = control('scoreSpeed');
   const tempoNotation = new WeakMap();
@@ -4323,21 +4328,32 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
   function playbackReady() {
     if (!settings.hidden) { setSettings(false); play.focus({preventScroll:true}); }
   }
+  function updateBackingControl() {
+    const satb = ['s', 'a', 't', 'b'];
+    backingLabel.hidden = !satb.includes(part.value) || score?.parts.length !== 4 ||
+      !satb.every(id => score.parts.some(voice => voice.id === id));
+    backing.disabled = backingLabel.hidden;
+  }
   function selectedEvents() {
-    const voices = part.value === 'all' ? score.parts : score.parts.filter(voice => voice.id === part.value);
+    const focused = !backing.disabled && !backingLabel.hidden && backing.checked;
+    const voices = part.value === 'all' || focused ? score.parts :
+      score.parts.filter(voice => voice.id === part.value);
     const selection = range();
     const notesByVoice = voices.map(voice => voice.notes.filter(([start, duration]) =>
       start < selection.end && start + duration > selection.start));
-    if (scoreKey !== '295' || part.value !== 'all') return notesByVoice;
+    if (scoreKey !== '295' || part.value !== 'all') {
+      return {notesByVoice, focus: focused ? voices.findIndex(voice => voice.id === part.value) : -1};
+    }
 
     // The litany doubles the melody in the right-hand track. Play exact overlaps once.
     const seen = new Set();
-    return notesByVoice.map(notes => notes.filter(note => {
+    const deduplicated = notesByVoice.map(notes => notes.filter(note => {
       const key = note.join(',');
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
     })).filter(notes => notes.length);
+    return {notesByVoice: deduplicated, focus: -1};
   }
   function tone(run, start, duration, midi, volume) {
     const osc = audio.createOscillator();
@@ -4366,7 +4382,13 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     return voices.length > 1 ? .13 : .26;
   }
 
-  function scoreWave(voices, initial, end, rate, preview, softTone, longScore = false) {
+  function scoreVoiceVolumes(voices, softTone, focus) {
+    const volume = scoreVoiceVolume(focus >= 0 ? [voices[focus]] : voices, softTone);
+    const backingGain = 10 ** (-16 / 20);
+    return voices.map((_, index) => focus < 0 || index === focus ? volume : volume * backingGain);
+  }
+
+  function scoreWave(voices, initial, end, rate, preview, softTone, longScore = false, focus = -1) {
     const sampleRate = longScore ? 11025 : 22050;
     const maxSeconds = longScore ? 2400 : 600;
     const length = Math.ceil((preview ? .9 : (end - initial) / rate) * sampleRate);
@@ -4374,8 +4396,9 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
       throw new Error('지원하지 않는 재생 길이입니다.');
     }
     const mix = new Float32Array(length);
-    const volume = scoreVoiceVolume(voices, softTone);
-    for (const notes of voices) {
+    const volumes = scoreVoiceVolumes(voices, softTone, focus);
+    for (const [index, notes] of voices.entries()) {
+      const volume = volumes[index];
       const events = preview ? notes.slice(0, 1) : notes;
       for (const [onset, duration, midi] of events) {
         const startAt = Math.max(initial, onset);
@@ -4414,11 +4437,11 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     return new Blob([wav], {type:'audio/wav'});
   }
 
-  function startNativeScoreAudio(selection, voices, initial, rate, preview, foldSettings) {
+  function startNativeScoreAudio(selection, voices, initial, rate, preview, foldSettings, focus) {
     const media = nativeScoreAudio;
     const longScore = scoreKey === '295';
     const softTone = longScore || scoreKey === '284' || scoreKey.startsWith('psalm-');
-    const url = URL.createObjectURL(scoreWave(voices, initial, selection.end, rate, preview, softTone, longScore));
+    const url = URL.createObjectURL(scoreWave(voices, initial, selection.end, rate, preview, softTone, longScore, focus));
     const run = {media, url, end:selection.end, offset:initial, speed:rate, preview, timer:0};
     active = run;
     const fail = () => {
@@ -4444,14 +4467,15 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     }, fail);
   }
 
-  function scheduleLongScore(run, voices, volume) {
-    const notes = voices.flat().sort((a, b) => a[0] - b[0]);
+  function scheduleLongScore(run, voices, volumes) {
+    const notes = voices.flatMap((events, index) =>
+      events.map(event => [...event, volumes[index]])).sort((a, b) => a[0] - b[0]);
     let next = 0;
     return () => {
       const now = audio.currentTime;
       const horizon = now + .45;
       while (next < notes.length) {
-        const [onset, length, midi] = notes[next];
+        const [onset, length, midi, volume] = notes[next];
         const start = run.start + (Math.max(run.offset, onset) - run.offset) / run.speed;
         if (start > horizon) break;
         next++;
@@ -4471,13 +4495,13 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     try {
       if (!score || !hasTempo) return;
       const selection = range();
-      const voices = selectedEvents();
+      const {notesByVoice: voices, focus} = selectedEvents();
       if (!voices.some(notes => notes.length)) return;
       const initial = offset < selection.end ? offset : selection.start;
       const rate = bpm / score.beatBpm;
       enableHymnPlaybackSession();
       if (nativeScoreAudio) {
-        startNativeScoreAudio(selection, voices, initial, rate, preview, foldSettings);
+        startNativeScoreAudio(selection, voices, initial, rate, preview, foldSettings, focus);
         return;
       }
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -4492,25 +4516,25 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
         output: audio.createGain(), nodes: new Set(), timer: 0};
       run.output.connect(audio.destination);
       active = run;
-      const volume = scoreVoiceVolume(voices, run.softTone);
+      const volumes = scoreVoiceVolumes(voices, run.softTone, focus);
       if (preview) {
-        for (const notes of voices) {
-          if (notes.length) tone(run, run.start, .9, notes[0][2], volume);
+        for (const [index, notes] of voices.entries()) {
+          if (notes.length) tone(run, run.start, .9, notes[0][2], volumes[index]);
         }
         run.timer = setTimeout(() => { if (active === run) stop(); }, 1000);
         return;
       }
-      const schedule = longScore ? scheduleLongScore(run, voices, volume) : null;
+      const schedule = longScore ? scheduleLongScore(run, voices, volumes) : null;
       if (schedule) {
         schedule();
       } else {
-        for (const notes of voices) {
+        for (const [index, notes] of voices.entries()) {
           for (const [onset, length, midi] of notes) {
             const startAt = Math.max(initial, onset);
             const endAt = Math.min(selection.end, onset + length);
             if (endAt <= startAt) continue;
             const duration = (endAt - startAt) / rate;
-            tone(run, run.start + (startAt - initial) / rate, Math.max(.02, duration - Math.min(.026, duration / 6)), midi, volume);
+            tone(run, run.start + (startAt - initial) / rate, Math.max(.02, duration - Math.min(.026, duration / 6)), midi, volumes[index]);
           }
         }
       }
@@ -4625,6 +4649,9 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     score = selected || null;
     setPanel(false);
     listen.hidden = !score;
+    backing.checked = false;
+    backingLabel.hidden = true;
+    backing.disabled = true;
     if (!score) return;
     part.replaceChildren(new Option(score.parts.length === 4 ? '4부 합창' : '전체 성부', 'all'),
       ...score.parts.map(voice => new Option(voice.name, voice.id)));
@@ -4715,10 +4742,13 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
   control('scoreRestart').addEventListener('click', () => { reset(); void start(); });
   control('scoreFirstTone').addEventListener('click', () => void start(true));
   section.addEventListener('change', reset);
-  part.addEventListener('change', () => {
+  function changePartMix() {
+    updateBackingControl();
     if (active && !active.preview) { stop(true); void start(false, false); }
     else if (active) stop();
-  });
+  }
+  part.addEventListener('change', changePartMix);
+  backing.addEventListener('change', changePartMix);
   window.addEventListener('pagehide', () => stop(true));
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(true); });
 })();
