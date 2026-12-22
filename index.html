@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.130">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.131">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -1317,7 +1317,7 @@ header p{color:#d6eae3 !important;}
   </div>
   <div id="statsHistory" class="stats-history" style="display:none"></div>
 </div>
-<footer class="app-version-footer" aria-label="앱 버전">V3.23.130</footer>
+<footer class="app-version-footer" aria-label="앱 버전">V3.23.131</footer>
 </section>
 <section id="viewer" class="viewer">
 <div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button type="button" id="scoreListen" aria-expanded="false" aria-controls="scorePlayer" hidden>♪ 음 듣기</button><a id="scoreOfficialAudio" target="_blank" rel="noopener" hidden>굿뉴스 음원</a><button onclick="full();event.stopPropagation()">전체화면</button></div>
@@ -1411,7 +1411,7 @@ header p{color:#d6eae3 !important;}
 </section>
 </main></div>
 <script>
-const ASSET_VERSION="323130";
+const ASSET_VERSION="323131";
 function assetUrl(src){
  const version=src.endsWith("hymns/hymns/528_2.webp")?"528p2-20261221":ASSET_VERSION;
  return src + (src.includes("?")?"&":"?") + "v=" + version;
@@ -2502,7 +2502,7 @@ function hymnNoteMarkup(value){
 function openNoteScore105(id,lang){
  const score=NOTE_SCORES_105.find(x=>x.id===id);if(!score||!['la','ko'].includes(lang))return;
  if(!viewer.classList.contains('open'))returnScrollY=window.scrollY||0;
- activePsalmScore={title:score.title+' · '+(lang==='la'?'원어':'한글'),pages:['hymns/'+id+'_'+lang+'.webp']};
+ activePsalmScore={title:score.title+' · '+(lang==='la'?'원어':'한글'),pages:['hymns/hymns/'+id+'_'+lang+'.webp']};
  currentPage=0;viewerSource='schedule';viewerSequence=[];viewerSeqIndex=-1;
  home.classList.add('hidden');viewer.classList.add('open','schedule-mode');viewer.classList.remove('fullscreen-mode');
  document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';renderScore();showControls(false);syncFullscreenButton();
