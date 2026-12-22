@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.124">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.132">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -755,8 +755,10 @@ header p{color:#d6eae3 !important;}
 #monthList .month-card .future-mass-actions button{white-space:nowrap}
 @media(min-width:700px){#monthList .month-card:has(.future-mass-actions) .month-head{padding-right:235px;min-height:38px}#monthList .month-card .future-mass-actions{position:absolute;right:14px;top:12px;margin:0}}
 /* V3.23.38: unobtrusive version footer on home screens */
-.app-version-footer{padding:22px 12px 28px;text-align:center;font-size:11px;font-weight:400;color:#a3aab3;letter-spacing:.2px;user-select:text}
-/* V3.23.38 TEST: 오늘의 성가 두 버튼 */
+.app-heading-meta{display:flex;align-items:baseline;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;margin-top:5px}
+.app-heading-meta p{margin:0}
+.app-heading-version{margin-left:auto;white-space:nowrap;font-size:11px;color:#d6eae3;user-select:text}
+/* V3.23.38: 오늘의 성가 두 버튼 */
 .today-mass-actions{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:0 0 12px;flex-wrap:wrap}
 .today-mass-actions button{border:1px solid #075c4e;border-radius:6px;padding:8px 12px;font-size:13px;font-weight:800;color:#075c4e;background:#fff;cursor:pointer}
 .today-mass-actions button.active{background:#075c4e;color:#fff}
@@ -807,7 +809,7 @@ header p{color:#d6eae3 !important;}
 .psalm-convert .convert-page a{display:inline-block;text-decoration:none;background:#075c4e;color:#fff;border-radius:8px;padding:9px 12px;font-size:13px;font-weight:800}
 .psalm-convert #psalmConvertStatus{white-space:pre-line;line-height:1.5;font-size:13px;margin-top:10px}
 @media(max-width:500px){.psalm-convert .convert-controls{grid-template-columns:1fr}}
-/* V3.23.60-TEST: 화답송 악보 보기 버튼을 일반 성가 버튼과 동일한 중립색으로 통일 */
+/* V3.23.60: 화답송 악보 보기 버튼을 일반 성가 버튼과 동일한 중립색으로 통일 */
 .psalm-open-btn,
 .today-highlight .song-box .psalm-open-btn {
   background:#fff !important;
@@ -818,7 +820,7 @@ header p{color:#d6eae3 !important;}
 .psalm-open-btn:hover { background:#f7f8fb !important; }
 .psalm-open-btn:focus-visible { outline:2px solid #075c4e; outline-offset:2px; }
 
-/* V3.23.62 TEST: 복수 성가번호 버튼 겹침 방지 (표시 CSS만 수정) */
+/* V3.23.62: 복수 성가번호 버튼 겹침 방지 (표시 CSS만 수정) */
 .today-highlight .song-box .song-buttons,
 #monthList .month-card .song-box .song-buttons {
   display:flex !important;
@@ -851,7 +853,7 @@ header p{color:#d6eae3 !important;}
   }
 }
 
-/* V3.23.62 TEST: 독립 번호 버튼의 겹침 방지 - 모든 뷰포트 공통 */
+/* V3.23.62: 독립 번호 버튼의 겹침 방지 - 모든 뷰포트 공통 */
 .today-highlight .song-box .song-buttons,
 #monthList .month-card .song-box .song-buttons {
   display:flex !important;
@@ -1106,6 +1108,8 @@ header p{color:#d6eae3 !important;}
 }
 #scoreSettings { max-height: min(40vh, 220px); overflow: auto; padding-top: 4px; }
 #scorePlayer label { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 13px; }
+#scorePlayer #scoreBackingLabel[hidden] { display: none; }
+#scorePlayer #scoreBacking { accent-color: #285b50; margin: 0; }
 #scorePlayer label select { min-width: 0; max-width: 100%; }
 .score-choices { display: flex; flex-wrap: wrap; gap: 4px 7px; align-items: center; }
 .score-tempo-save-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 7px; }
@@ -1199,7 +1203,7 @@ header p{color:#d6eae3 !important;}
 #scorePlayer #scoreAudioInfo:not([hidden]) + .score-tempo-reference { display: inline-flex; }
 </style>
 </head><body><div class="app">
-<header><h1>가톨릭 성가</h1><p>성가 검색 · 악보 보기 · 반주자용 오늘의 성가</p></header>
+<header><h1>가톨릭 성가</h1><div class="app-heading-meta"><p>성가 검색 · 악보 보기 · 반주자용 오늘의 성가</p><span class="app-heading-version" aria-label="앱 버전 V3.23.132">V3.23.132</span></div></header>
 <main>
 <section id="home" class="home">
 <div class="tabs main-tabs"><button id="mainTabSearch" class="tab active" onclick="showSearch()">🔎 성가 검색</button><button id="mainTabToday" class="tab" onclick="showToday()">📅 이달의 성가</button><button id="mainTabPsalm" class="tab" onclick="showPsalmSearch()">🎼 화답송 검색</button><button id="mainTabStats" class="tab" onclick="showStats()">📊 통계</button></div>
@@ -1315,7 +1319,7 @@ header p{color:#d6eae3 !important;}
   </div>
   <div id="statsHistory" class="stats-history" style="display:none"></div>
 </div>
-<footer class="app-version-footer" aria-label="앱 버전">V3.23.124</footer>
+
 </section>
 <section id="viewer" class="viewer">
 <div class="toolbar"><button id="viewerBackButton" onclick="returnToHolyHourOrHome();event.stopPropagation()">‹ 성가 홈</button><div id="vtitle" class="vtitle"></div><button type="button" id="scoreListen" aria-expanded="false" aria-controls="scorePlayer" hidden>♪ 음 듣기</button><a id="scoreOfficialAudio" target="_blank" rel="noopener" hidden>굿뉴스 음원</a><button onclick="full();event.stopPropagation()">전체화면</button></div>
@@ -1384,6 +1388,7 @@ header p{color:#d6eae3 !important;}
     <div class="score-control-grid">
     <div class="score-choices">
       <label>파트 <select id="scorePart"></select></label>
+      <label id="scoreBackingLabel" hidden><input id="scoreBacking" type="checkbox" disabled> 다른 성부 작게 듣기</label>
       <label id="scoreSectionLabel">구간 <select id="scoreSection"></select></label>
     </div>
     <div class="score-commands" role="group" aria-label="빠르기">
@@ -1408,7 +1413,7 @@ header p{color:#d6eae3 !important;}
 </section>
 </main></div>
 <script>
-const ASSET_VERSION="323124";
+const ASSET_VERSION="323132";
 function assetUrl(src){
  const version=src.endsWith("hymns/hymns/528_2.webp")?"528p2-20261221":ASSET_VERSION;
  return src + (src.includes("?")?"&":"?") + "v=" + version;
@@ -1500,18 +1505,21 @@ function search(){clearCategorySelection();
 }
 function getHymnSrc(path){
  // V3.16: 같은 파일명으로 악보가 교체되어도 브라우저/PWA 캐시를 우회
- const localScorePreview=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
- return assetUrl(localScorePreview?new URL(path,'https://kimss916-oss.github.io/catholic-hymn/').href:path);
+ return assetUrl(path);
 }
-function renderHymnPage(){
- const h=currentDisplayedHymn(); if(!h)return;
+function renderScore(){
+ const score=currentDisplayedHymn(); if(!score)return;
+ renderHymnPage(score);
+ window.refreshScoreAudio?.(score, activePsalmScore);
+}
+function renderHymnPage(h=currentDisplayedHymn()){
+ if(!h)return;
  currentPage=Math.max(0,Math.min(currentPage,h.pages.length-1));
  resetScoreZoom();
  imageErrorShown=false; folderHelp.classList.remove('show'); pageImage.style.display='block';
  pageImage.alt=activePsalmScore?`${activePsalmScore.title} ${currentPage+1}페이지`:`${current}번 성가 ${currentPage+1}페이지`;
  pageImage.src=getHymnSrc(h.pages[currentPage]);
  window.refreshHymnMarkup?.();
- window.refreshScoreAudio?.(h, activePsalmScore);
  pageIndicator.textContent=`${currentPage+1} / ${h.pages.length}`;
  vtitle.textContent=activePsalmScore?`${h.title} · ${currentPage+1}/${h.pages.length}`:`${current}번 ${h.title||''}  ·  ${currentPage+1}/${h.pages.length}`;
 }
@@ -1529,6 +1537,15 @@ function hymnImageError(img){
  if(!imageErrorShown){
    imageErrorShown=true;
    folderHelp.innerHTML='<b>악보를 불러오지 못했습니다</b><p>'+ (activePsalmScore&&!activePsalmScore.pages[0].startsWith('hymns/')?'GitHub의 화답송 파일 경로와 파일명을 확인해 주세요.':'배포 서버의 hymns 폴더와 WebP 파일을 확인해 주세요.') +'</p>';
+   if(activePsalmScore?.originalUrl){
+     folderHelp.querySelector('p').textContent='아래 링크로 악보 원본을 열 수 있습니다.';
+     const link=document.createElement('a');
+     link.href=activePsalmScore.originalUrl;
+     link.target='_blank';
+     link.rel='noopener';
+     link.textContent='악보 원본 열기';
+     folderHelp.append(link);
+   }
    folderHelp.classList.add('show');
    showControls(true);
  }
@@ -1541,7 +1558,7 @@ function openHymn(n,page=0,source='search',sequence=null){
  viewerSequence=Array.isArray(sequence)?sequence.map(Number).filter(x=>hymns[x]):[];
  viewerSeqIndex=viewerSequence.indexOf(Number(n));
  home.classList.add('hidden'); viewer.classList.add('open'); viewer.classList.toggle('schedule-mode',viewerSource==='schedule');
- document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden'; renderHymnPage(); showControls(false); syncFullscreenButton();
+ document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden'; renderScore(); showControls(false); syncFullscreenButton();
  try{localStorage.setItem('lastHymn',n)}catch(e){}
 }
 function finishBack(){
@@ -1562,22 +1579,22 @@ async function back(){
 function moveHymn(d){
  if(activePsalmScore)return;
  let n=current+d; if(n<1)n=528;if(n>528)n=1;
- current=n; currentPage=d<0?((viewerSource==='schedule'&&accompMassOpen&&accompScoreByNumber[n])||hymns[n]).pages.length-1:0; renderHymnPage(); hideControls();
+ current=n; currentPage=d<0?((viewerSource==='schedule'&&accompMassOpen&&accompScoreByNumber[n])||hymns[n]).pages.length-1:0; renderScore(); hideControls();
 }
 function turnPage(d){
  const h=currentDisplayedHymn(); if(!h)return;
  const p=currentPage+d;
- if(p>=0 && p<h.pages.length){currentPage=p;renderHymnPage();return}
+ if(p>=0 && p<h.pages.length){currentPage=p;renderHymnPage(h);return}
  if(viewerSource==='schedule'){
    if(viewerSequence.length>1 && viewerSeqIndex>=0){
      const nextIndex=viewerSeqIndex+(d>0?1:-1);
      if(nextIndex>=0 && nextIndex<viewerSequence.length){
        viewerSeqIndex=nextIndex; current=viewerSequence[viewerSeqIndex];
        currentPage=d>0?0:currentDisplayedHymn().pages.length-1;
-       renderHymnPage(); hideControls(); return;
+       renderScore(); hideControls(); return;
      }
    }
-   currentPage=d>0?h.pages.length-1:0; renderHymnPage(); hideControls(); return;
+   currentPage=d>0?h.pages.length-1:0; renderHymnPage(h); hideControls(); return;
  }
  moveHymn(d>0?1:-1);
 }
@@ -2324,7 +2341,7 @@ function openPsalm(date, ev, forcePreview=false){
  home.classList.add('hidden');viewer.classList.add('open','schedule-mode');
  viewer.classList.remove('fullscreen-mode');
  document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
- renderHymnPage();showControls(false);syncFullscreenButton();
+ renderScore();showControls(false);syncFullscreenButton();
 }
 function verifyPsalmAssets(){
  Object.keys(PSALM_ASSETS).forEach(date=>{
@@ -2372,7 +2389,7 @@ function openFutureMassHymn(n,date,mode){
  accompMassOpen=mode==='accomp'&&accompMassAuthorized;
  openHymn(n,0,'schedule',dayHymnSequence(d,true));
 }
-/* V3.23.97-TEST: 통합 PWA 세션으로 서버 권한 확인. 공개 GitHub 파일에 토큰 보관 금지. */
+/* V3.23.97: 통합 PWA 세션으로 서버 권한 확인. 공개 GitHub 파일에 토큰 보관 금지. */
 let hymnEditAccess={canEdit:false,full:false,today:''};
 let hymnEditCurrentDate='',hymnEditExpected=null,hymnEditLoading=false;
 const hymnEditPending=new Map();
@@ -2496,10 +2513,11 @@ function hymnNoteMarkup(value){
 function openNoteScore105(id,lang){
  const score=NOTE_SCORES_105.find(x=>x.id===id);if(!score||!['la','ko'].includes(lang))return;
  if(!viewer.classList.contains('open'))returnScrollY=window.scrollY||0;
- activePsalmScore={title:score.title+' · '+(lang==='la'?'원어':'한글'),pages:['hymns/'+id+'_'+lang+'.webp']};
+ const originalUrl='https://kimss916-oss.github.io/catholic-hymn/hymns/hymns/'+id+'_'+lang+'.webp';
+ activePsalmScore={title:score.title+' · '+(lang==='la'?'원어':'한글'),pages:[originalUrl],originalUrl};
  currentPage=0;viewerSource='schedule';viewerSequence=[];viewerSeqIndex=-1;
  home.classList.add('hidden');viewer.classList.add('open','schedule-mode');viewer.classList.remove('fullscreen-mode');
- document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';renderHymnPage();showControls(false);syncFullscreenButton();
+ document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';renderScore();showControls(false);syncFullscreenButton();
 }
 function dayCard(d){
  const has=['입당','봉헌','성체','파견'].some(k=>(d.songs[k]||[]).length)||d.봉헌텍스트||d.extras?.length;
@@ -2564,7 +2582,7 @@ function openTodayMassHymn(n){
  if(!d||now.getFullYear()!==monthlyData.year||now.getMonth()+1!==monthlyData.month)return;
  openHymn(n,0,'schedule',dayHymnSequence(d,massSongsVisible||accompMassOpen));
 }
-// V3.23.40 TEST: 기본값 거부. 검증된 통합 PWA 세션 연동 전에는 표시하지 않음.
+// V3.23.40: 기본값 거부. 검증된 통합 PWA 세션 연동 전에는 표시하지 않음.
 let accompMassAuthorized=false;
 let accompMassOpen=false;
 // 향후 통합 PWA의 검증된 권한 응답에서만 호출하도록 연결할 함수.
@@ -2954,7 +2972,7 @@ function showToday(){
 }
 renderCategoryButtons();
 
-/* V3.23.60-TEST: HYMN_SCHEDULE 읽기 전용 연동. 기존 HTML은 장애 시 백업. */
+/* V3.23.60: HYMN_SCHEDULE 읽기 전용 연동. 기존 HTML은 장애 시 백업. */
 const HYMN_SCHEDULE_API=PSALM_REMOTE_URL.replace(/([?&])action=psalmMappings(?:&|$)/,'$1').replace(/[?&]$/,'');
 const hymnScheduleRequests=new Map();
 const hymnScheduleLoaded=new Set();
@@ -3056,7 +3074,7 @@ window.addEventListener('load',()=>{
   monthlyArchive.forEach(p=>loadHymnScheduleMonth(Number(p.year),Number(p.month)));
 });
 
-/* V3.23.30 TEST: 검색/성가표 독립 스크롤 기억 */
+/* V3.23.30: 검색/성가표 독립 스크롤 기억 */
 const pungMuTabScroll={search:0,month:0};
 let pungMuCurrentTab='search';
 function pungMuCaptureScroll(){
@@ -3170,7 +3188,7 @@ function openPsalmSearchScore(folder,file){
  currentPage=0;viewerSource='psalm-search';viewerSequence=[];viewerSeqIndex=-1;
  home.classList.add('hidden');viewer.classList.add('open');viewer.classList.add('schedule-mode');
  document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
- renderHymnPage();showControls(false);
+ renderScore();showControls(false);
 }
 function showPsalmSearch(){
  updatePsalmSearchDefault();
@@ -3208,7 +3226,7 @@ async function loadPsalmSearchManifest(){
 }
 </script>
 <script>
-/* V3.23.40 TEST: 통합 PWA 내부 iframe에서만 권한 응답 수신 */
+/* V3.23.40: 통합 PWA 내부 iframe에서만 권한 응답 수신 */
 (function(){
  const allowedOrigin='https://script.google.com';
  const allowedGoogleusercontent='https://script.googleusercontent.com';
@@ -3273,7 +3291,7 @@ window.addEventListener('load',function(){
 });
 </script>
 <script>
-/* V3.23.97-TEST: 로그인 사용자별 성가 즐겨찾기 */
+/* V3.23.97: 로그인 사용자별 성가 즐겨찾기 */
 function favoriteRow(h){
  if(!h)return '';
  const n=Number(h.number),star=favoriteEnabled?`<button type="button" class="fav-star ${favoriteNumbers.has(n)?'selected':''}" aria-label="${n}번 즐겨찾기 ${favoriteNumbers.has(n)?'해제':'등록'}" onclick="toggleFavorite(${n})" ${favoriteBusy.has(n)?'disabled':''}>${favoriteNumbers.has(n)?'★':'☆'}</button>`:'';
@@ -3986,6 +4004,8 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
   const settings = control('scoreSettings');
   const saveTempo = control('scoreSaveTempo');
   const part = control('scorePart');
+  const backing = control('scoreBacking');
+  const backingLabel = control('scoreBackingLabel');
   const section = control('scoreSection');
   const speed = control('scoreSpeed');
   const tempoNotation = new WeakMap();
@@ -4001,7 +4021,7 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
   const psalmFile = 'responsorial-psalm/common/예수 성탄 대축일 밤미사_공통.webp';
   const psalmAudioManifestUrl = 'responsorial-psalm/audio-manifest.json';
   const psalmAudioCache = new Map();
-  let psalmAudioManifest;
+  let psalmAudioManifestRequest;
 
   function psalmAudioPath(hymn) {
     try { return decodeURIComponent(hymn?.pages?.[0] || ''); }
@@ -4009,18 +4029,24 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
   }
 
   function loadPsalmAudioManifest() {
-    if (!psalmAudioManifest) {
+    if (!psalmAudioManifestRequest) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 10000);
-      psalmAudioManifest = fetch(psalmAudioManifestUrl, {signal:controller.signal, cache:'no-cache'})
+      // Share in-flight requests, then let the next uncached score see new uploads.
+      psalmAudioManifestRequest = fetch(assetUrl(psalmAudioManifestUrl), {
+        signal: controller.signal,
+        cache: 'no-store',
+      })
         .then(response => {
           if (!response.ok) throw Error('화답송 음원 목록 HTTP ' + response.status);
           return response.json();
         })
-        .catch(error => { psalmAudioManifest = null; throw error; })
-        .finally(() => clearTimeout(timer));
+        .finally(() => {
+          clearTimeout(timer);
+          psalmAudioManifestRequest = null;
+        });
     }
-    return psalmAudioManifest;
+    return psalmAudioManifestRequest;
   }
 
   async function loadPsalmAudio(hymn, signal) {
@@ -4314,15 +4340,38 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
   function playbackReady() {
     if (!settings.hidden) { setSettings(false); play.focus({preventScroll:true}); }
   }
+  function updateBackingControl() {
+    const satb = ['s', 'a', 't', 'b'];
+    backingLabel.hidden = !satb.includes(part.value) || score?.parts.length !== 4 ||
+      !satb.every(id => score.parts.some(voice => voice.id === id));
+    backing.disabled = backingLabel.hidden;
+  }
   function selectedEvents() {
-    const voices = part.value === 'all' ? score.parts : score.parts.filter(voice => voice.id === part.value);
-    return voices.map(voice => voice.notes.filter(([start, duration]) => start < range().end && start + duration > range().start));
+    const focused = !backing.disabled && !backingLabel.hidden && backing.checked;
+    const voices = part.value === 'all' || focused ? score.parts :
+      score.parts.filter(voice => voice.id === part.value);
+    const selection = range();
+    const notesByVoice = voices.map(voice => voice.notes.filter(([start, duration]) =>
+      start < selection.end && start + duration > selection.start));
+    if (scoreKey !== '295' || part.value !== 'all') {
+      return {notesByVoice, focus: focused ? voices.findIndex(voice => voice.id === part.value) : -1};
+    }
+
+    // The litany doubles the melody in the right-hand track. Play exact overlaps once.
+    const seen = new Set();
+    const deduplicated = notesByVoice.map(notes => notes.filter(note => {
+      const key = note.join(',');
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })).filter(notes => notes.length);
+    return {notesByVoice: deduplicated, focus: -1};
   }
   function tone(run, start, duration, midi, volume) {
     const osc = audio.createOscillator();
     const envelope = audio.createGain();
-    const fade = Math.min(duration / 3, .055);
-    osc.type = 'triangle';
+    const fade = Math.min(duration / 3, run.softTone ? .075 : .055);
+    osc.type = run.softTone ? 'sine' : 'triangle';
     osc.frequency.value = 440 * 2 ** ((midi - 69) / 12);
     envelope.gain.setValueAtTime(0, start);
     envelope.gain.linearRampToValueAtTime(volume, start + fade);
@@ -4340,15 +4389,28 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const nativeScoreAudio = useNativeScoreAudio ? new Audio() : null;
 
-  function scoreWave(voices, initial, end, rate, preview) {
-    const sampleRate = 22050;
+  function scoreVoiceVolume(voices, softTone) {
+    if (softTone) return voices.length > 1 ? .085 : .22;
+    return voices.length > 1 ? .13 : .26;
+  }
+
+  function scoreVoiceVolumes(voices, softTone, focus) {
+    const volume = scoreVoiceVolume(focus >= 0 ? [voices[focus]] : voices, softTone);
+    const backingGain = 10 ** (-16 / 20);
+    return voices.map((_, index) => focus < 0 || index === focus ? volume : volume * backingGain);
+  }
+
+  function scoreWave(voices, initial, end, rate, preview, softTone, longScore = false, focus = -1) {
+    const sampleRate = longScore ? 11025 : 22050;
+    const maxSeconds = longScore ? 2400 : 600;
     const length = Math.ceil((preview ? .9 : (end - initial) / rate) * sampleRate);
-    if (!Number.isSafeInteger(length) || length < 1 || length > sampleRate * 600) {
+    if (!Number.isSafeInteger(length) || length < 1 || length > sampleRate * maxSeconds) {
       throw new Error('지원하지 않는 재생 길이입니다.');
     }
     const mix = new Float32Array(length);
-    const volume = voices.length > 1 ? .13 : .26;
-    for (const notes of voices) {
+    const volumes = scoreVoiceVolumes(voices, softTone, focus);
+    for (const [index, notes] of voices.entries()) {
+      const volume = volumes[index];
       const events = preview ? notes.slice(0, 1) : notes;
       for (const [onset, duration, midi] of events) {
         const startAt = Math.max(initial, onset);
@@ -4359,12 +4421,13 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
           Math.max(.02, durationSeconds - Math.min(.026, durationSeconds / 6));
         const from = preview ? 0 : Math.round((startAt - initial) / rate * sampleRate);
         const to = Math.min(length, from + Math.round(sounding * sampleRate));
-        const fade = Math.max(1, Math.min((to - from) / 3, .055 * sampleRate));
+        const fade = Math.max(1, Math.min((to - from) / 3, (softTone ? .075 : .055) * sampleRate));
         const step = 440 * 2 ** ((midi - 69) / 12) / sampleRate;
         let phase = 0;
         for (let i = from; i < to; ++i) {
           const gain = Math.min(1, (i - from) / fade, (to - 1 - i) / fade);
-          mix[i] += (1 - 4 * Math.abs(phase - .5)) * volume * gain;
+          const sample = softTone ? Math.sin(2 * Math.PI * phase) : 1 - 4 * Math.abs(phase - .5);
+          mix[i] += sample * volume * gain;
           phase = (phase + step) % 1;
         }
       }
@@ -4386,9 +4449,11 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     return new Blob([wav], {type:'audio/wav'});
   }
 
-  function startNativeScoreAudio(selection, voices, initial, rate, preview, foldSettings) {
+  function startNativeScoreAudio(selection, voices, initial, rate, preview, foldSettings, focus) {
     const media = nativeScoreAudio;
-    const url = URL.createObjectURL(scoreWave(voices, initial, selection.end, rate, preview));
+    const longScore = scoreKey === '295';
+    const softTone = longScore || scoreKey === '284' || scoreKey.startsWith('psalm-');
+    const url = URL.createObjectURL(scoreWave(voices, initial, selection.end, rate, preview, softTone, longScore, focus));
     const run = {media, url, end:selection.end, offset:initial, speed:rate, preview, timer:0};
     active = run;
     const fail = () => {
@@ -4414,6 +4479,27 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     }, fail);
   }
 
+  function scheduleLongScore(run, voices, volumes) {
+    const notes = voices.flatMap((events, index) =>
+      events.map(event => [...event, volumes[index]])).sort((a, b) => a[0] - b[0]);
+    let next = 0;
+    return () => {
+      const now = audio.currentTime;
+      const horizon = now + .45;
+      while (next < notes.length) {
+        const [onset, length, midi, volume] = notes[next];
+        const start = run.start + (Math.max(run.offset, onset) - run.offset) / run.speed;
+        if (start > horizon) break;
+        next++;
+        const end = run.start + (Math.min(run.end, onset + length) - run.offset) / run.speed;
+        const startAt = Math.max(now, start);
+        if (end <= startAt) continue;
+        const duration = end - startAt;
+        tone(run, startAt, duration - Math.min(.026, duration / 6), midi, volume);
+      }
+    };
+  }
+
   async function start(preview = false, foldSettings = true) {
     stop();
     setError();
@@ -4421,13 +4507,13 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     try {
       if (!score || !hasTempo) return;
       const selection = range();
-      const voices = selectedEvents();
+      const {notesByVoice: voices, focus} = selectedEvents();
       if (!voices.some(notes => notes.length)) return;
       const initial = offset < selection.end ? offset : selection.start;
       const rate = bpm / score.beatBpm;
       enableHymnPlaybackSession();
       if (nativeScoreAudio) {
-        startNativeScoreAudio(selection, voices, initial, rate, preview, foldSettings);
+        startNativeScoreAudio(selection, voices, initial, rate, preview, foldSettings, focus);
         return;
       }
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -4436,25 +4522,32 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
       await audio.resume();
       if (token !== request) return;
       if (audio.state !== 'running') throw new Error('audio context did not start');
+      const longScore = scoreKey === '295';
       const run = {start: audio.currentTime + .035, end: selection.end, offset: initial,
-        speed: rate, preview, output: audio.createGain(), nodes: new Set(), timer: 0};
+        speed: rate, preview, softTone: longScore || scoreKey === '284' || scoreKey.startsWith('psalm-'),
+        output: audio.createGain(), nodes: new Set(), timer: 0};
       run.output.connect(audio.destination);
       active = run;
-      const volume = voices.length > 1 ? .13 : .26;
+      const volumes = scoreVoiceVolumes(voices, run.softTone, focus);
       if (preview) {
-        for (const notes of voices) {
-          if (notes.length) tone(run, run.start, .9, notes[0][2], volume);
+        for (const [index, notes] of voices.entries()) {
+          if (notes.length) tone(run, run.start, .9, notes[0][2], volumes[index]);
         }
         run.timer = setTimeout(() => { if (active === run) stop(); }, 1000);
         return;
       }
-      for (const notes of voices) {
-        for (const [onset, length, midi] of notes) {
-          const startAt = Math.max(initial, onset);
-          const endAt = Math.min(selection.end, onset + length);
-          if (endAt <= startAt) continue;
-          const duration = (endAt - startAt) / rate;
-          tone(run, run.start + (startAt - initial) / rate, Math.max(.02, duration - Math.min(.026, duration / 6)), midi, volume);
+      const schedule = longScore ? scheduleLongScore(run, voices, volumes) : null;
+      if (schedule) {
+        schedule();
+      } else {
+        for (const [index, notes] of voices.entries()) {
+          for (const [onset, length, midi] of notes) {
+            const startAt = Math.max(initial, onset);
+            const endAt = Math.min(selection.end, onset + length);
+            if (endAt <= startAt) continue;
+            const duration = (endAt - startAt) / rate;
+            tone(run, run.start + (startAt - initial) / rate, Math.max(.02, duration - Math.min(.026, duration / 6)), midi, volumes[index]);
+          }
         }
       }
       if (foldSettings) playbackReady();
@@ -4463,6 +4556,7 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
         const now = position(run);
         progress.value = (now - selection.start) / (selection.end - selection.start);
         if (now >= run.end) { stop(); offset = selection.start; progress.value = 1; }
+        else if (schedule) schedule();
       }, 70);
     } catch (_) {
       if (token !== request) return;
@@ -4553,7 +4647,7 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     if(beatBpm<30||beatBpm>220)throw Error('MIDI tempo range');
     return {beatBpm,beatUnit:unit,tempoSource:'practice',info:'자체 MIDI 파일',parts,sections:[{name:'곡 전체',start:0,end}]};
   }
-  let midiLookup=0, midiAbort=null;
+  let midiLookup=0, midiAbort=null, audioScoreIdentity='';
   function applyScore(next, selected, number) {
     const official = control('scoreOfficialAudio');
     official.hidden = Boolean(next) || number < 1 || number > 528;
@@ -4567,6 +4661,9 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     score = selected || null;
     setPanel(false);
     listen.hidden = !score;
+    backing.checked = false;
+    backingLabel.hidden = true;
+    backing.disabled = true;
     if (!score) return;
     part.replaceChildren(new Option(score.parts.length === 4 ? '4부 합창' : '전체 성부', 'all'),
       ...score.parts.map(voice => new Option(voice.name, voice.id)));
@@ -4608,10 +4705,14 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     }}));results.sort((a,b)=>a.number-b.number);console.table(results);return results;
   };
   window.refreshScoreAudio = (hymn, psalm) => {
+    const firstPage = hymn?.pages?.[0] || '';
+    const number = psalm ? 0 : hymnNumber(hymn);
+    const identity = hymn ? (psalm ? 'psalm:' : 'hymn:' + number + ':') + firstPage : '';
+    if (identity === audioScoreIdentity) return;
+    audioScoreIdentity = identity;
     const token=++midiLookup;
     midiAbort?.abort();
     const key=(hymn && scoreFor(hymn,psalm))||'';
-    const number = psalm ? 0 : hymnNumber(hymn);
     if (hymn && psalm) {
       const cached = psalmAudioCache.get(psalmAudioPath(hymn));
       if (cached && active && scoreKey === cached.key) return;
@@ -4653,15 +4754,19 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
   control('scoreRestart').addEventListener('click', () => { reset(); void start(); });
   control('scoreFirstTone').addEventListener('click', () => void start(true));
   section.addEventListener('change', reset);
-  part.addEventListener('change', () => {
+  function changePartMix() {
+    updateBackingControl();
     if (active && !active.preview) { stop(true); void start(false, false); }
     else if (active) stop();
-  });
+  }
+  part.addEventListener('change', changePartMix);
+  backing.addEventListener('change', changePartMix);
   window.addEventListener('pagehide', () => stop(true));
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(true); });
 })();
 (() => {
   const dock = document.getElementById('scoreMarkupDock');
+  if (!dock) return;
   const toolbar = viewer.querySelector('.toolbar');
   const refs = [toolbar, dock, dock.querySelector('#markupViews'), dock.querySelector('#markupPanel')];
   const resize = new ResizeObserver(() => {
