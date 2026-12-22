@@ -465,8 +465,9 @@
       </note>
       <direction>
         <direction-type>
-          <words>1절 · 낭송</words>
+          <words>1절 · 조금 느리게</words>
         </direction-type>
+        <sound tempo="67.2" />
       </direction>
     </measure>
     <measure number="10" implicit="yes">
