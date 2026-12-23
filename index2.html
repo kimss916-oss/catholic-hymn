@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.133">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.134">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -755,8 +755,9 @@ header p{color:#d6eae3 !important;}
 #monthList .month-card .future-mass-actions button{white-space:nowrap}
 @media(min-width:700px){#monthList .month-card:has(.future-mass-actions) .month-head{padding-right:235px;min-height:38px}#monthList .month-card .future-mass-actions{position:absolute;right:14px;top:12px;margin:0}}
 /* V3.23.38: unobtrusive version footer on home screens */
-.app-heading-meta{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:baseline;column-gap:6px;margin-top:5px}
+.app-heading-meta{display:grid;grid-template-columns:minmax(0,1fr) max-content max-content;align-items:baseline;column-gap:5px;margin-top:5px}
 .app-heading-meta p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(11px,3.5vw,16px)}
+#hymnRefresh{border:0;padding:0 2px;background:transparent;color:#d6eae3;font-size:12px;cursor:pointer}
 .app-heading-version{justify-self:end;white-space:nowrap;font-size:clamp(10px,2.8vw,11px);color:#d6eae3;user-select:text}
 @media(max-width:360px){.app-heading-meta{column-gap:4px}}
 /* V3.23.38: 오늘의 성가 두 버튼 */
@@ -1204,7 +1205,7 @@ header p{color:#d6eae3 !important;}
 #scorePlayer #scoreAudioInfo:not([hidden]) + .score-tempo-reference { display: inline-flex; }
 </style>
 </head><body><div class="app">
-<header><h1>가톨릭 성가</h1><div class="app-heading-meta"><p>성가 검색 · 악보 보기 · 반주자용 오늘의 성가</p><span class="app-heading-version" aria-label="앱 버전 V3.23.133">V3.23.133</span></div></header>
+<header><h1>가톨릭 성가</h1><div class="app-heading-meta"><p>성가 검색 · 악보 보기 · 반주자용 오늘의 성가</p><span class="app-heading-version" aria-label="앱 버전 V3.23.134">V3.23.134</span><button id="hymnRefresh" type="button" aria-label="가톨릭 성가 새로고침" title="새로고침">↻</button></div></header>
 <main>
 <section id="home" class="home">
 <div class="tabs main-tabs"><button id="mainTabSearch" class="tab active" onclick="showSearch()">🔎 성가 검색</button><button id="mainTabToday" class="tab" onclick="showToday()">📅 이달의 성가</button><button id="mainTabPsalm" class="tab" onclick="showPsalmSearch()">🎼 화답송 검색</button><button id="mainTabStats" class="tab" onclick="showStats()">📊 통계</button></div>
@@ -1414,7 +1415,7 @@ header p{color:#d6eae3 !important;}
 </section>
 </main></div>
 <script>
-const ASSET_VERSION="323133";
+const ASSET_VERSION="323134";
 function assetUrl(src){
  const version=src.endsWith("hymns/hymns/528_2.webp")?"528p2-20261221":ASSET_VERSION;
  return src + (src.includes("?")?"&":"?") + "v=" + version;
@@ -4779,6 +4780,55 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
     else window.alignHymnMarkup?.();
   });
   refs.forEach(ref => resize.observe(ref));
+})();
+</script>
+<script>
+(() => {
+  const button = document.getElementById('hymnRefresh');
+  const currentBuild = document.querySelector('meta[name="app-build"]').content;
+  const updateUrl = new URL('index.html', location.href);
+  let pending = false;
+  let latestBuild = '';
+
+  function reloadPage() {
+    const url = new URL(location.href);
+    url.searchParams.set('hymnBuild', latestBuild || currentBuild);
+    url.searchParams.set('hymnRefresh', String(Date.now()));
+    location.replace(url.href);
+  }
+
+  async function checkBuild() {
+    if (pending || document.hidden) return;
+    pending = true;
+    try {
+      const response = await fetch(updateUrl, {cache: 'no-store'});
+      if (!response.ok) return;
+      const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const build = html.querySelector('meta[name="app-build"]')?.content;
+      if (!/^V\d+\.\d+\.\d+$/.test(build || '') || build === currentBuild) return;
+      latestBuild = build;
+      if (!document.hidden && !document.getElementById('viewer').classList.contains('open') &&
+          !document.querySelector('dialog[open], [role=dialog]:not([hidden]), input:focus, textarea:focus, select:focus, [contenteditable]:focus')) {
+        reloadPage();
+      } else {
+        button.textContent = '새 버전 적용';
+        button.setAttribute('aria-label', '새 버전 적용');
+      }
+    } catch (_) {
+      // The current page remains available when the server cannot be checked.
+    } finally {
+      pending = false;
+    }
+  }
+
+  button.addEventListener('click', reloadPage);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) void checkBuild(); });
+  window.addEventListener('pageshow', () => void checkBuild());
+  window.addEventListener('message', event => {
+    if (window.parent !== window && event.source === window.parent && event.data?.type === 'PUNG_MU_HYMN_CHECK_BUILD') {
+      void checkBuild();
+    }
+  });
 })();
 </script>
 </body></html>
