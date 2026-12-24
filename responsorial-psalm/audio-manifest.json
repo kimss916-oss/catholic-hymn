@@ -222,5 +222,8 @@
   "responsorial-psalm/common/주님 봉헌 축일_공통.webp": {
     "key": "psalm-presentation-common",
     "file": "responsorial-psalm/common/audio/presentation/score.json"
+  },
+  "responsorial-psalm/common/예수 마리아 요셉의 성가정 축일_공통.webp": {
+  "key": "psalm-common-holy-family",
+  "file": "responsorial-psalm/common/audio/holy-family/score.json"
   }
-}
