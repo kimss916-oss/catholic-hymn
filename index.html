@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.135">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.136">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -1205,7 +1205,7 @@ header p{color:#d6eae3 !important;}
 #scorePlayer #scoreAudioInfo:not([hidden]) + .score-tempo-reference { display: inline-flex; }
 </style>
 </head><body><div class="app">
-<header><h1>가톨릭 성가</h1><div class="app-heading-meta"><p>성가 검색 · 악보 보기 · 반주자용 오늘의 성가</p><span class="app-heading-version" aria-label="앱 버전 V3.23.135">V3.23.135</span><button id="hymnRefresh" type="button" aria-label="가톨릭 성가 새로고침" title="새로고침">↻</button></div></header>
+<header><h1>가톨릭 성가</h1><div class="app-heading-meta"><p>성가 검색 · 악보 보기 · 반주자용 오늘의 성가</p><span class="app-heading-version" aria-label="앱 버전 V3.23.136">V3.23.136</span><button id="hymnRefresh" type="button" aria-label="가톨릭 성가 새로고침" title="새로고침">↻</button></div></header>
 <main>
 <section id="home" class="home">
 <div class="tabs main-tabs"><button id="mainTabSearch" class="tab active" onclick="showSearch()">🔎 성가 검색</button><button id="mainTabToday" class="tab" onclick="showToday()">📅 이달의 성가</button><button id="mainTabPsalm" class="tab" onclick="showPsalmSearch()">🎼 화답송 검색</button><button id="mainTabStats" class="tab" onclick="showStats()">📊 통계</button></div>
@@ -1415,7 +1415,7 @@ header p{color:#d6eae3 !important;}
 </section>
 </main></div>
 <script>
-const ASSET_VERSION="323135";
+const ASSET_VERSION="323136";
 function assetUrl(src){
  const version=src.endsWith("hymns/hymns/528_2.webp")?"528p2-20261221":ASSET_VERSION;
  return src + (src.includes("?")?"&":"?") + "v=" + version;
@@ -2438,14 +2438,24 @@ window.addEventListener('message',event=>{
  clearTimeout(p.timer);hymnEditPending.delete(m.requestId);p.resolve(m);
 });
 function hymnEditAllowed(date){return hymnEditAccess.canEdit&&(hymnEditAccess.full||date===hymnEditAccess.today);}
-async function refreshHymnEditAccess(){
- try{
-  const r=await hymnEditRequest('HYMN_EDIT_ACCESS');
-  hymnEditAccess=r.ok&&r.canEdit?{canEdit:true,full:r.full===true,today:r.today||''}:{canEdit:false,full:false,today:''};
- }catch(_){hymnEditAccess={canEdit:false,full:false,today:''};}
- renderMonthList();renderTodayHighlight();
+let hymnEditAccessRequest=null;
+function refreshHymnEditAccess(){
+ if(window.parent===window)return;
+ if(!hymnEditAccessRequest){
+  hymnEditAccessRequest=hymnEditRequest('HYMN_EDIT_ACCESS')
+   .then(r=>{
+    hymnEditAccess=r.ok&&r.canEdit?{canEdit:true,full:r.full===true,today:r.today||''}:{canEdit:false,full:false,today:''};
+   })
+   .catch(()=>{hymnEditAccess={canEdit:false,full:false,today:''};})
+   .finally(()=>{
+    hymnEditAccessRequest=null;
+    renderMonthList();renderTodayHighlight();
+   });
+ }
+ return hymnEditAccessRequest;
 }
 window.addEventListener('load',()=>{if(window.parent!==window)setTimeout(refreshHymnEditAccess,500);});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshHymnEditAccess();});
 function addHymnEditExtra(after,entry){
  const rows=document.querySelector(`.hymn-edit-extras[data-after="${after}"] .hymn-edit-extra-rows`);
  const row=document.getElementById('hymnEditExtraTemplate').content.firstElementChild.cloneNode(true);
@@ -3152,6 +3162,7 @@ window.addEventListener('message',function(event){
      event.origin!=='https://kimss916-oss.github.io')return;
   if(event.data?.type!=='PUNG_MU_NAV')return;
   pungMuSwitchTab(event.data.tab);
+  if(event.source===window.parent&&event.data.tab==='month')void refreshHymnEditAccess();
 });
 
 /* V3.23.82: 검색 전용 읽기 기능. 목록은 manifest.json 우선, 기존 날짜 매핑은 폴백. */
@@ -3268,6 +3279,7 @@ async function loadPsalmSearchManifest(){
    if(!msg||msg.channel!=='PUNGMU_ACCOMP_V1'||msg.type!=='RESULT')return;
    applyPsalmManagePermission(msg.canManagePsalm===true);
    applyVerifiedAccompMassPermission(msg.authorized===true);
+   if(msg.authorized===true&&!hymnEditAccess.canEdit)void refreshHymnEditAccess();
  });
  window.addEventListener('load',requestPermission);
 })();
