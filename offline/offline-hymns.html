@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <base href="../">
 <link rel="manifest" href="offline/offline-hymns.webmanifest">
-<meta name="theme-color" content="#075c4e"><meta name="app-build" content="V3.23.139">
+<meta name="theme-color" content="#075c4e"><meta name="app-build" content="V1.0.0">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>오프라인 성가책</title>
 <style>
@@ -1220,8 +1220,14 @@ header p{color:#d6eae3 !important;}
 #temporaryHymnsCard[hidden],#temporaryHymnsParish[hidden]{display:none!important}
 #temporaryHymnsStatus:empty{display:none}
 </style>
-</head><body><div class="app">
-<header><h1>가톨릭 성가</h1><div class="app-heading-meta"><p>성가 검색 · 악보 보기 · 반주자용 오늘의 성가</p><span class="app-heading-version" aria-label="앱 버전 V3.23.139">V3.23.139</span><button id="hymnRefresh" type="button" aria-label="가톨릭 성가 새로고침" title="새로고침">↻</button></div></header>
+<style>
+.offline-book-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.offline-book-title h1{font-size:clamp(19px,5.5vw,28px);letter-spacing:-.035em}
+.offline-book-title #offlineDownloads{margin:0;min-height:44px;flex:none;border:1px solid #81ad9e;border-radius:11px;background:#176c5c;color:#fff;font:inherit;font-size:14px;font-weight:750;padding:0 12px;white-space:nowrap;cursor:pointer}
+.offline-book-title #offlineDownloads:hover,.offline-book-title #offlineDownloads:focus-visible{background:#267c6b}
+.offline-book-header .app-heading-meta p{min-width:0}
+</style></head><body><div class="app">
+<header class="offline-book-header"><div class="offline-book-title"><h1>오프라인 성가책</h1><button id="offlineDownloads" type="button" aria-haspopup="dialog"><span aria-hidden="true">↓</span> 다운로드</button></div><div class="app-heading-meta"><p>성가 검색 · 악보 보기</p><span class="app-heading-version" aria-label="앱 버전 V1.0.0">V1.0.0</span><button id="hymnRefresh" type="button" aria-label="가톨릭 성가 새로고침" title="새로고침">↻</button></div></header>
 <main>
 <section id="home" class="home">
 <div class="tabs main-tabs"><button id="mainTabSearch" class="tab active" onclick="showSearch()">🔎 성가 검색</button><button id="mainTabToday" class="tab" onclick="showToday()">📅 이달의 성가</button><button id="mainTabPsalm" class="tab" onclick="showPsalmSearch()">🎼 화답송 검색</button><button id="mainTabStats" class="tab" onclick="showStats()">📊 통계</button></div>
@@ -1263,7 +1269,7 @@ header p{color:#d6eae3 !important;}
     <button class="month-move" onclick="moveScheduleMonth(1)">다음월 ›</button>
   </div>
   <div id="archiveScheduleBox" style="display:none"></div>
-<button id="offlineDownloads" class="month-move" type="button">다운로드</button>
+
 <div id="scheduleUtilityRow" class="schedule-utility-row">
 <div class="psalm-map-test-entry" style="margin:0;display:none"><button type="button" onclick="openPsalmMapAdmin()" style="background:#fff;color:#075c4e;border:1px solid #b8d3c7;border-radius:11px;padding:11px 16px;font-size:15px;font-weight:850;cursor:pointer">화답송 관리</button></div>
 <div class="past-schedule-action"><button id="temporaryHymnsButton" type="button" aria-controls="temporaryHymnsCard" aria-expanded="false">임시 오늘의 성가</button></div>
