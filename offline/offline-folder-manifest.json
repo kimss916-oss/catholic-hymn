@@ -3,8 +3,8 @@
   "files": {
     "Offline-Hymns.html": {
       "source": "offline/offline-hymns.html",
-      "sha256": "313838416a2fba2a5fb4b71fbe209f35b20d8bc58289cbc9372dc711f01c3180",
-      "size": 97575
+      "sha256": "cd3eb5acbd0e429557c05702ec2a86b3a8bf82b6f9734a3fa8c0c5b774973a09",
+      "size": 97453
     },
     "hymns/001_1.webp": {
       "source": "hymns/hymns/001_1.webp",
