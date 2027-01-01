@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.137">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.138">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -1211,7 +1211,7 @@ header p{color:#d6eae3 !important;}
 .score-curl-strip::after{content:'';position:absolute;inset:0;background:rgba(29,39,39,var(--curl-shade,0))}
 </style>
 </head><body><div class="app">
-<header><h1>가톨릭 성가</h1><div class="app-heading-meta"><p>성가 검색 · 악보 보기 · 반주자용 오늘의 성가</p><span class="app-heading-version" aria-label="앱 버전 V3.23.137">V3.23.137</span><button id="hymnRefresh" type="button" aria-label="가톨릭 성가 새로고침" title="새로고침">↻</button></div></header>
+<header><h1>가톨릭 성가</h1><div class="app-heading-meta"><p>성가 검색 · 악보 보기 · 반주자용 오늘의 성가</p><span class="app-heading-version" aria-label="앱 버전 V3.23.138">V3.23.138</span><button id="hymnRefresh" type="button" aria-label="가톨릭 성가 새로고침" title="새로고침">↻</button></div></header>
 <main>
 <section id="home" class="home">
 <div class="tabs main-tabs"><button id="mainTabSearch" class="tab active" onclick="showSearch()">🔎 성가 검색</button><button id="mainTabToday" class="tab" onclick="showToday()">📅 이달의 성가</button><button id="mainTabPsalm" class="tab" onclick="showPsalmSearch()">🎼 화답송 검색</button><button id="mainTabStats" class="tab" onclick="showStats()">📊 통계</button></div>
@@ -3418,24 +3418,44 @@ async function loadPsalmSearchManifest(){
 }
 </script>
 <script>
-/* V3.23.40: 통합 PWA 내부 iframe에서만 권한 응답 수신 */
+/* Recheck verified PWA access when the score frame resumes or session restoration is delayed. */
 (function(){
- const allowedOrigin='https://script.google.com';
- const allowedGoogleusercontent='https://script.googleusercontent.com';
- function requestPermission(){
-   if(window.parent===window)return;
-   window.parent.postMessage({channel:'PUNGMU_ACCOMP_V1',type:'CHECK'},'*');
+ const parentWindow=window.parent;
+ if(parentWindow===window)return;
+ const channel='PUNGMU_ACCOMP_V1';
+ let requestTimer=0,lastStart=0,parentOrigin='*';
+ function isTrustedParent(event){
+   return event.source===parentWindow && /^https:\/\/(?:script\.google\.com|script\.googleusercontent\.com|[a-z0-9-]+\.googleusercontent\.com)$/.test(event.origin);
  }
- window.addEventListener('message',function(event){
-   if(event.source!==window.parent)return;
-   if(event.origin!==allowedOrigin && event.origin!==allowedGoogleusercontent && !event.origin.endsWith('.googleusercontent.com'))return;
+ function requestPermission(){
+   if(document.visibilityState!=='hidden')parentWindow.postMessage({channel,type:'CHECK'},parentOrigin);
+ }
+ function checkPermission(){
+   if(Date.now()-lastStart<900 || document.visibilityState==='hidden')return;
+   lastStart=Date.now();
+   clearTimeout(requestTimer);
+   let attempt=0;
+   const delays=[750,1700,3500];
+   function check(){
+     requestPermission();
+     if(attempt<delays.length)requestTimer=setTimeout(check,delays[attempt++]);
+   }
+   check();
+ }
+ window.addEventListener('message',event=>{
+   if(!isTrustedParent(event))return;
    const msg=event.data;
-   if(!msg||msg.channel!=='PUNGMU_ACCOMP_V1'||msg.type!=='RESULT')return;
+   if(!msg)return;
+   if(msg.type==='PUNG_MU_NAV' && msg.tab==='month'){checkPermission();return;}
+   if(msg.channel!==channel||msg.type!=='RESULT')return;
+   parentOrigin=event.origin;
+   if(msg.authorized===true)clearTimeout(requestTimer);
    applyPsalmManagePermission(msg.canManagePsalm===true);
    applyVerifiedAccompMassPermission(msg.authorized===true);
    if(msg.authorized===true&&!hymnEditAccess.canEdit)void refreshHymnEditAccess();
  });
- window.addEventListener('load',requestPermission);
+ window.addEventListener('pageshow',checkPermission);
+ document.addEventListener('visibilitychange',checkPermission);
 })();
 </script>
 <style>
