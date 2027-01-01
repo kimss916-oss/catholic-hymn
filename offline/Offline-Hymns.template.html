@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오프라인 성가책</title>
+<style>
+:root{font:16px system-ui,sans-serif;color:#193229;background:#edf3f0}*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}header{background:#07594a;color:white;padding:20px max(16px,calc((100% - 800px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:clamp(19px,5vw,28px);margin:0}header small{white-space:nowrap;color:#d8ebe5}main{max-width:800px;margin:auto;padding:16px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}button,select,input,a.action{font:inherit;border:1px solid #b8d4c9;border-radius:9px;background:white;color:#07594a;min-height:44px;padding:8px 12px}
+button{cursor:pointer}input{min-width:0}.controls input{flex:1}ul{padding:0;list-style:none}li button{width:100%;text-align:left;margin-bottom:6px}
+dialog{width:min(calc(100% - 24px),800px);max-height:94dvh;border:1px solid #b8d4c9;border-radius:14px;padding:14px;background:white}
+dialog::backdrop{background:#072b24aa}img{display:block;margin:auto;max-width:100%;max-height:70dvh}#pathHelp{padding:12px;background:#edf5f1;border-radius:8px}a.action{display:inline-flex;align-items:center;text-decoration:none}
+</style></head>
+<body><header><h1>오프라인 성가책</h1><small>V1.1.0</small></header>
+<main>
+<div class="controls"><select id="collection" aria-label="자료 구분">
+<option value="hymns">성가</option><option value="responsorial-psalm">화답송</option><option value="mass">미사곡</option><option value="accompanist-mass">반주용 미사곡</option><option value="schedules">월별 성가표</option>
+</select><input id="search" type="search" aria-label="번호 또는 제목" placeholder="번호 또는 제목"></div>
+<ul id="results"></ul>
+</main>
+<dialog id="viewer" aria-labelledby="scoreTitle">
+<div class="controls"><button id="close">닫기</button><button id="prev">이전 장</button><button id="next">다음 장</button><output id="position"></output></div>
+<h2 id="scoreTitle"></h2><img id="page" alt="악보">
+<div id="pathHelp" hidden><p id="missing" role="status"></p><button id="choose">악보 폴더 선택</button><input id="folder" type="file" webkitdirectory multiple hidden><p>폴더를 선택할 수 없으면 파일 앱에서 HTML과 자료 폴더가 같은 위치에 있는지 확인해 주세요.</p></div>
+<p><a id="midi" class="action" download hidden>MIDI 파일 받기</a></p>
+</dialog>
+<script type="application/json" id="catalog">__OFFLINE_CATALOG__</script>
+<script>
+const get=id=>document.getElementById(id);
+const catalog=JSON.parse(get('catalog').textContent);
+const selectedFiles=new Map();
+const collection=get('collection'), search=get('search'), list=get('results'), viewer=get('viewer'), page=get('page'), folder=get('folder');
+const knownFolders=new Set(['hymns','responsorial-psalm','mass','accompanist-mass','midi','schedules']);
+let active=null, pageIndex=0, imageBlob='', midiBlob='';
+get('choose').hidden=!('webkitdirectory' in folder);
+get('choose').onclick=()=>folder.click();
+const relativeUrl=path=>path.split('/').map(encodeURIComponent).join('/');
+folder.onchange=()=>{
+  if(!folder.files.length)return;
+  selectedFiles.clear();
+  const expected=active.pages[pageIndex].split('/')[0];
+  for(const file of folder.files){
+    const parts=file.webkitRelativePath.split('/');
+    const index=parts.findIndex((part,i)=>i<parts.length-1&&knownFolders.has(part));
+    const relative=index>=0?parts.slice(index).join('/'):expected+'/'+parts.slice(1).join('/');
+    selectedFiles.set(relative,file);
+  }
+  showPage();
+};
+function addButton(text, action, parent=list){
+  const button=document.createElement('button');
+  button.type='button';button.textContent=text;button.onclick=action;
+  parent.append(button);
+}
+function showMonth(month,days){
+  list.replaceChildren();
+  addButton('월 목록으로',render);
+  const labels={입당:'entrance',봉헌:'offertory',성체:'communion',파견:'recessional'};
+  for(const day of days){
+    const row=document.createElement('li');
+    const title=document.createElement('h3');
+    title.textContent=[day.date,day.liturgy].filter(Boolean).join(' · ');
+    row.append(title);
+    for(const [label,key] of Object.entries(labels)){
+      const value=day.songs?.[label] ?? day[key] ?? [];
+      const numbers=(Array.isArray(value)?value:String(value).split(/[,\s]+/)).map(Number);
+      for(const n of numbers)if(catalog.hymns[n])addButton(label+' '+n+' · '+catalog.hymns[n].title,()=>openScore(catalog.hymns[n],n),row);
+    }
+    list.append(row);
+  }
+}
+function render(){
+  const mode=collection.value, query=search.value.trim().toLowerCase();
+  list.replaceChildren();
+  const entries=Object.entries(catalog[mode]).filter(([key,item])=>(key+' '+(item.title||'')).toLowerCase().includes(query));
+  for(const [key,item] of entries){
+    const row=document.createElement('li');
+    addButton(mode==='schedules'?key:(/^\d+$/.test(key)?key+' · ':'')+item.title,()=>{
+      if(mode==='schedules')showMonth(key,item);
+      else openScore(item,mode==='hymns'||mode==='mass'?key:null);
+    },row);
+    list.append(row);
+  }
+  if(!entries.length)list.textContent='표시할 자료가 없습니다.';
+}
+function openScore(entry,number){
+  active={...entry,midi:entry.midi||(number?catalog.midi[number]:null)};pageIndex=0;
+  get('scoreTitle').textContent=entry.title;
+  viewer.showModal();showPage();
+}
+function showPage(){
+  if(imageBlob)URL.revokeObjectURL(imageBlob);
+  if(midiBlob)URL.revokeObjectURL(midiBlob);
+  imageBlob='';midiBlob='';
+  const path=active.pages[pageIndex], file=selectedFiles.get(path);
+  get('pathHelp').hidden=true;page.hidden=false;
+  page.src=file?(imageBlob=URL.createObjectURL(file)):relativeUrl(path);
+  get('position').textContent=(pageIndex+1)+' / '+active.pages.length;
+  get('prev').disabled=pageIndex===0;get('next').disabled=pageIndex===active.pages.length-1;
+  const midi=get('midi');
+  midi.hidden=!active.midi;
+  if(active.midi){
+    midi.href=selectedFiles.has(active.midi)?(midiBlob=URL.createObjectURL(selectedFiles.get(active.midi))):relativeUrl(active.midi);
+    midi.download=active.midi.split('/').pop();
+  }
+}
+page.onerror=()=>{
+  if(!active)return;
+  page.hidden=true;get('pathHelp').hidden=false;
+  get('missing').textContent=active.pages[pageIndex]+' 파일을 찾지 못했습니다.';
+};
+get('prev').onclick=()=>{if(pageIndex>0){pageIndex--;showPage();}};
+get('next').onclick=()=>{if(pageIndex<active.pages.length-1){pageIndex++;showPage();}};
+get('close').onclick=()=>viewer.close();
+viewer.onclose=()=>{
+  if(imageBlob)URL.revokeObjectURL(imageBlob);
+  if(midiBlob)URL.revokeObjectURL(midiBlob);
+  imageBlob='';midiBlob='';active=null;page.removeAttribute('src');
+};
+collection.onchange=render;search.oninput=render;render();
+</script></body></html>
