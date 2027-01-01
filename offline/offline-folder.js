@@ -84,15 +84,30 @@
     }
   }
 
-  async function writeFile(root, path, item) {
+  async function download(url, read) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
+    try {
+      const response = await fetch(url, {cache: 'no-store', signal: controller.signal});
+      if (!response.ok) throw new Error(`서버 응답 오류 (HTTP ${response.status})`);
+      return await read(response);
+    } catch (error) {
+      if (controller.signal.aborted) throw new Error('서버 응답이 25초 안에 오지 않았습니다.');
+      throw error;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  async function writeFile(root, path, item, showStep) {
     const url = bookUrl(item.source);
     url.searchParams.set('v', item.sha256);
-    const response = await fetch(url, {cache: 'no-store'});
-    if (!response.ok) throw new Error(`다운로드 실패 (${response.status})`);
-    const bytes = await response.arrayBuffer();
+    showStep('내려받는 중');
+    const bytes = await download(url, response => response.arrayBuffer());
     if (bytes.byteLength !== item.size || await digest(bytes) !== item.sha256) {
       throw new Error('서버 파일 버전이 목록과 다릅니다.');
     }
+    showStep('기기에 저장 중');
     const writable = await (await targetFile(root, path, true)).createWritable();
     try {
       await writable.write(bytes);
@@ -104,9 +119,8 @@
   }
 
   async function sync(root) {
-    const response = await fetch(new URL('offline/offline-folder-manifest.json', repo), {cache: 'no-store'});
-    if (!response.ok) throw new Error(`파일 목록을 열 수 없습니다 (${response.status}).`);
-    const manifest = await response.json();
+    status.textContent = '서버에서 파일 목록을 불러오는 중입니다.';
+    const manifest = await download(new URL('offline/offline-folder-manifest.json', repo), response => response.json());
     const html = 'Offline-Hymns.html';
     if (manifest.schema !== 1 || !Object.hasOwn(manifest.files ?? {}, html)) {
       throw new Error('오프라인 성가책 파일 목록 형식이 올바르지 않습니다.');
@@ -118,14 +132,22 @@
         throw new Error('오프라인 성가책 파일 목록에 잘못된 항목이 있습니다.');
       }
     }
+    const assets = entries.filter(([path]) => path !== html);
+    // Try the smallest actual asset first so permission errors surface before a long transfer.
+    const first = assets.reduce((smallest, entry) =>
+      smallest === null || entry[1].size < smallest[1].size ? entry : smallest, null);
+    const ordered = first ? [first, ...assets.filter(entry => entry !== first)] : assets;
     let checked = 0;
     let changed = 0;
     // Install the viewer last. On retry, previously verified files are skipped.
-    for (const [path, item] of [...entries.filter(([path]) => path !== html), [html, manifest.files[html]]]) {
-      status.textContent = `파일 확인 ${checked + 1}/${entries.length} · 저장 ${changed}개`;
+    for (const [path, item] of [...ordered, [html, manifest.files[html]]]) {
+      const showStep = step => {
+        status.textContent = `${checked + 1}/${entries.length} · ${step} · 저장 ${changed}개 · ${path}`;
+      };
+      showStep('기존 파일 확인 중');
       try {
         if (!await sameFile(root, path, item)) {
-          await writeFile(root, path, item);
+          await writeFile(root, path, item, showStep);
           changed++;
         }
       } catch (error) {
@@ -146,6 +168,7 @@
       if (isUpdate && picked.name !== 'Offline-Hymns') {
         throw new Error('기존 Offline-Hymns 폴더를 직접 선택해 주세요.');
       }
+      status.textContent = '선택한 폴더를 여는 중입니다.';
       const root = picked.name === 'Offline-Hymns'
         ? picked : await picked.getDirectoryHandle('Offline-Hymns', {create: true});
       if (navigator.locks) {
@@ -157,7 +180,7 @@
         await sync(root);
       }
     } catch (error) {
-      status.textContent = error.name === 'AbortError' ? '폴더 선택을 취소했습니다.' : error.message;
+      status.textContent = error.name === 'AbortError' ? '폴더 선택을 취소했습니다.' : (error.message || error.name);
     } finally {
       install.disabled = update.disabled = false;
     }
