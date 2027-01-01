@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.138">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.139">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -1210,8 +1210,15 @@ header p{color:#d6eae3 !important;}
 .score-curl-strip{background:white no-repeat;backface-visibility:hidden}
 .score-curl-strip::after{content:'';position:absolute;inset:0;background:rgba(29,39,39,var(--curl-shade,0))}
 </style>
+<style>
+#temporaryHymnsDialog{border:0;margin:auto;max-height:85dvh;overflow:auto}
+#temporaryHymnsDialog::backdrop{background:rgba(19,30,28,.48)}
+#temporaryHymnsDialog input{font-size:16px}
+#temporaryHymnsCard[hidden],#temporaryHymnsParish[hidden]{display:none!important}
+#temporaryHymnsStatus:empty{display:none}
+</style>
 </head><body><div class="app">
-<header><h1>가톨릭 성가</h1><div class="app-heading-meta"><p>성가 검색 · 악보 보기 · 반주자용 오늘의 성가</p><span class="app-heading-version" aria-label="앱 버전 V3.23.138">V3.23.138</span><button id="hymnRefresh" type="button" aria-label="가톨릭 성가 새로고침" title="새로고침">↻</button></div></header>
+<header><h1>가톨릭 성가</h1><div class="app-heading-meta"><p>성가 검색 · 악보 보기 · 반주자용 오늘의 성가</p><span class="app-heading-version" aria-label="앱 버전 V3.23.139">V3.23.139</span><button id="hymnRefresh" type="button" aria-label="가톨릭 성가 새로고침" title="새로고침">↻</button></div></header>
 <main>
 <section id="home" class="home">
 <div class="tabs main-tabs"><button id="mainTabSearch" class="tab active" onclick="showSearch()">🔎 성가 검색</button><button id="mainTabToday" class="tab" onclick="showToday()">📅 이달의 성가</button><button id="mainTabPsalm" class="tab" onclick="showPsalmSearch()">🎼 화답송 검색</button><button id="mainTabStats" class="tab" onclick="showStats()">📊 통계</button></div>
@@ -1255,9 +1262,29 @@ header p{color:#d6eae3 !important;}
   <div id="archiveScheduleBox" style="display:none"></div>
 <div id="scheduleUtilityRow" class="schedule-utility-row">
 <div class="psalm-map-test-entry" style="margin:0;display:none"><button type="button" onclick="openPsalmMapAdmin()" style="background:#fff;color:#075c4e;border:1px solid #b8d3c7;border-radius:11px;padding:11px 16px;font-size:15px;font-weight:850;cursor:pointer">화답송 관리</button></div>
+<div class="past-schedule-action"><button id="temporaryHymnsButton" type="button" aria-controls="temporaryHymnsCard" aria-expanded="false">임시 오늘의 성가</button></div>
 <div id="pastScheduleAction" class="past-schedule-action"><button type="button" id="pastScheduleButton" onclick="togglePastSchedule()">지난 성가표 보기</button></div>
 </div><div id="psalmMapAdminMount"></div>
 <div class="hero"><b>2026년 11월 성가표</b><p style="margin-bottom:0;color:#70798a">성가번호를 누르면 악보를 볼 수 있습니다.</p></div>
+<section id="temporaryHymnsCard" class="today-highlight" aria-labelledby="temporaryHymnsTitle" hidden>
+ <h3 id="temporaryHymnsTitle">임시 오늘의 성가</h3>
+ <p id="temporaryHymnsParish" hidden></p>
+ <div class="today-mass-actions"><button id="temporaryHymnsEdit" type="button">수정</button><button id="temporaryHymnsClose" type="button">닫기</button></div>
+ <div class="song-grid" id="temporaryHymnsSongs"></div>
+</section>
+<dialog id="temporaryHymnsDialog" class="hymn-edit-dialog" aria-labelledby="temporaryHymnsEditTitle">
+ <form id="temporaryHymnsForm">
+  <h2 id="temporaryHymnsEditTitle">임시 오늘의 성가 입력</h2>
+  <label class="hymn-edit-field">성당 이름 (선택)<input name="parish" maxlength="60" autocomplete="off"></label>
+  <label class="hymn-edit-field">입당<input name="entrance" maxlength="120" autocomplete="off"></label>
+  <label class="hymn-edit-field">봉헌<input name="offertory" maxlength="120" autocomplete="off"></label>
+  <label class="hymn-edit-field">성체<input name="communion" maxlength="120" autocomplete="off"></label>
+  <label class="hymn-edit-field">파견<input name="recessional" maxlength="120" autocomplete="off"></label>
+  <p>여러 곡은 쉼표로 구분해 주세요. 예: 210, 211</p>
+  <p id="temporaryHymnsStatus" role="status" aria-live="polite"></p>
+  <div class="hymn-edit-actions"><button id="temporaryHymnsCancel" type="button">취소</button><button type="submit">저장하고 보기</button></div>
+ </form>
+</dialog>
 <div id="todayHighlight"></div>
 <div class="view-filter"><button id="viewAll" onclick="setMonthView('all')">전체</button><button id="viewSunday" class="active" onclick="setMonthView('sunday')">주일·대축일</button><button id="viewFuneral" onclick="setMonthView('funeral')">장례</button><button id="viewHolyHour" onclick="setMonthView('holyhour')">성시간</button><button id="viewMass" onclick="setMonthView('mass')">미사곡</button></div>
 <div id="monthList" class="results"></div>
@@ -1565,7 +1592,7 @@ function openHymn(n,page=0,source='search',sequence=null){
  current=n; currentPage=page; viewerSource=source;
  viewerSequence=Array.isArray(sequence)?sequence.map(Number).filter(x=>hymns[x]):[];
  viewerSeqIndex=viewerSequence.indexOf(Number(n));
- home.classList.add('hidden'); viewer.classList.add('open'); viewer.classList.toggle('schedule-mode',viewerSource==='schedule');
+ home.classList.add('hidden'); viewer.classList.add('open'); viewer.classList.toggle('schedule-mode',viewerSource==='schedule'||viewerSource==='temporary-schedule');
  document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden'; renderScore(); showControls(false); syncFullscreenButton();
  try{localStorage.setItem('lastHymn',n)}catch(e){}
 }
@@ -1593,7 +1620,7 @@ function turnPage(d){
  const h=currentDisplayedHymn(); if(!h)return;
  const p=currentPage+d;
  if(p>=0 && p<h.pages.length){currentPage=p;renderHymnPage(h);return}
- if(viewerSource==='schedule'){
+ if(viewerSource==='schedule'||viewerSource==='temporary-schedule'){
    if(viewerSequence.length>1 && viewerSeqIndex>=0){
      const nextIndex=viewerSeqIndex+(d>0?1:-1);
      if(nextIndex>=0 && nextIndex<viewerSequence.length){
@@ -3153,6 +3180,112 @@ function showStats(){
  openMainPanel('statsPanel');
  applyStatsPeriod();
 }
+
+const temporaryHymnsFields=[['entrance','입당'],['offertory','봉헌'],['communion','성체'],['recessional','파견']];
+const temporaryHymnsKey='catholic-hymn:temporary-schedule:v1';
+const temporaryHymnsButton=document.getElementById('temporaryHymnsButton');
+const temporaryHymnsCard=document.getElementById('temporaryHymnsCard');
+const temporaryHymnsDialog=document.getElementById('temporaryHymnsDialog');
+const temporaryHymnsForm=document.getElementById('temporaryHymnsForm');
+const temporaryHymnsStatus=document.getElementById('temporaryHymnsStatus');
+let temporaryHymns=readTemporaryHymns();
+
+function readTemporaryHymns(){
+ try{
+   const saved=JSON.parse(localStorage.getItem(temporaryHymnsKey)||'null');
+   if(!saved || typeof saved.parish!=='string'||!saved.songs)return null;
+   if(!temporaryHymnsFields.every(([key])=>Array.isArray(saved.songs[key])&&saved.songs[key]
+      .every(n=>Number.isInteger(n)&&n>=1&&n<=528&&hymns[n])))return null;
+   return temporaryHymnsFields.some(([key])=>saved.songs[key].length)?saved:null;
+ }catch(_){return null;}
+}
+
+function parseTemporaryHymns(value){
+ const tokens=String(value).split(/[,，/·\s]+/).filter(Boolean);
+ if(tokens.some(token=>!/^\d{1,3}$/.test(token)||+token<1||+token>528||!hymns[+token]))return null;
+ return tokens.map(Number);
+}
+
+function openTemporaryHymnsEditor(){
+ for(const [key] of temporaryHymnsFields)
+   temporaryHymnsForm.elements[key].value=temporaryHymns?.songs[key].join(', ')||'';
+ temporaryHymnsForm.elements.parish.value=temporaryHymns?.parish||'';
+ temporaryHymnsStatus.textContent='';
+ temporaryHymnsDialog.showModal();
+}
+
+function showTemporaryHymns(){
+ const parish=document.getElementById('temporaryHymnsParish');
+ parish.textContent=temporaryHymns.parish;
+ parish.hidden=!temporaryHymns.parish;
+ const list=document.getElementById('temporaryHymnsSongs');
+ list.replaceChildren();
+ const sequence=temporaryHymnsFields.flatMap(([key])=>temporaryHymns.songs[key]);
+ let position=0;
+ for(const [key,label] of temporaryHymnsFields){
+   const row=document.createElement('div');
+   row.className='song-box today-regular-row';
+   const title=document.createElement('b');
+   title.textContent=label;
+   row.append(title);
+   const buttons=document.createElement('div');
+   buttons.className='song-buttons';
+   for(const n of temporaryHymns.songs[key]){
+     const index=position++;
+     const button=document.createElement('button');
+     button.type='button';
+     button.className='song-link';
+     button.textContent=String(n);
+     button.addEventListener('click',()=>{
+       openHymn(n,0,'temporary-schedule',sequence);
+       viewerSeqIndex=index;
+     });
+     buttons.append(button);
+   }
+   if(!buttons.childElementCount){buttons.className='empty-song';buttons.textContent='-';}
+   row.append(buttons);
+   list.append(row);
+ }
+ temporaryHymnsCard.hidden=false;
+ temporaryHymnsButton.setAttribute('aria-expanded','true');
+ temporaryHymnsCard.scrollIntoView({block:'nearest'});
+}
+
+temporaryHymnsButton.addEventListener('click',()=>temporaryHymns?showTemporaryHymns():openTemporaryHymnsEditor());
+document.getElementById('temporaryHymnsEdit').addEventListener('click',openTemporaryHymnsEditor);
+document.getElementById('temporaryHymnsCancel').addEventListener('click',()=>temporaryHymnsDialog.close());
+document.getElementById('temporaryHymnsClose').addEventListener('click',()=>{
+ temporaryHymnsCard.hidden=true;
+ temporaryHymnsButton.setAttribute('aria-expanded','false');
+ temporaryHymnsButton.focus();
+});
+temporaryHymnsForm.addEventListener('submit',event=>{
+ event.preventDefault();
+ const songs={};
+ for(const [key,label] of temporaryHymnsFields){
+   const input=temporaryHymnsForm.elements[key];
+   songs[key]=parseTemporaryHymns(input.value);
+   if(!songs[key]){
+     temporaryHymnsStatus.textContent=label+' 성가는 1~528번 중에서 입력해 주세요.';
+     input.focus();
+     return;
+   }
+ }
+ if(!Object.values(songs).some(numbers=>numbers.length)){
+   temporaryHymnsStatus.textContent='성가 번호를 한 곡 이상 입력해 주세요.';
+   temporaryHymnsForm.elements.entrance.focus();
+   return;
+ }
+ const result={parish:temporaryHymnsForm.elements.parish.value.trim(),songs};
+ try{localStorage.setItem(temporaryHymnsKey,JSON.stringify(result));}
+ catch(_){
+   temporaryHymnsStatus.textContent='이 브라우저에서 임시 성가표를 저장할 수 없습니다.';
+   return;
+ }
+ temporaryHymns=result;
+ temporaryHymnsDialog.close();
+ showTemporaryHymns();
+});
 
 function showToday(){
  loadHymnScheduleMonth(...nextScheduleMonth(monthlyData.year,monthlyData.month));
