@@ -1,0 +1,11 @@
+{
+  "name": "오프라인 성가책",
+  "short_name": "성가책",
+  "lang": "ko",
+  "start_url": "./offline-hymns.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#075c4e",
+  "icons": [{"src":"offline-hymns-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}
