@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="color-scheme" content="light">
-<meta charset="utf-8"><meta name="app-build" content="V3.23.140">
+<meta charset="utf-8"><meta name="app-build" content="V3.23.141">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>가톨릭 성가</title>
 <style>
@@ -1218,8 +1218,15 @@ header p{color:#d6eae3 !important;}
 #temporaryHymnsStatus:empty{display:none}
 </style>
 <style>.offline-hymn-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:11px;border:1px solid #b8d3c7;background:#fff;color:#075c4e;font-size:15px;font-weight:850;text-decoration:none;white-space:nowrap}.offline-hymn-link:hover,.offline-hymn-link:focus-visible{background:#eaf7ee}</style>
+<style>
+#offlineBookGuide{margin:auto;border:0;max-height:calc(100vh - 2rem);max-width:calc(100% - 2rem)}
+#offlineBookGuide::backdrop{background:rgba(19,30,28,.48)}
+#offlineBookGuide p{line-height:1.55}
+.offline-book-guide-actions{display:flex;flex-wrap:wrap;gap:8px}
+.offline-hymn-link{cursor:pointer}
+</style>
 </head><body><div class="app">
-<header><h1>가톨릭 성가</h1><div class="app-heading-meta"><p>성가 검색 · 악보 보기 · 반주자용 오늘의 성가</p><span class="app-heading-version" aria-label="앱 버전 V3.23.140">V3.23.140</span><button id="hymnRefresh" type="button" aria-label="가톨릭 성가 새로고침" title="새로고침">↻</button></div></header>
+<header><h1>가톨릭 성가</h1><div class="app-heading-meta"><p>성가 검색 · 악보 보기 · 반주자용 오늘의 성가</p><span class="app-heading-version" aria-label="앱 버전 V3.23.141">V3.23.141</span><button id="hymnRefresh" type="button" aria-label="가톨릭 성가 새로고침" title="새로고침">↻</button></div></header>
 <main>
 <section id="home" class="home">
 <div class="tabs main-tabs"><button id="mainTabSearch" class="tab active" onclick="showSearch()">🔎 성가 검색</button><button id="mainTabToday" class="tab" onclick="showToday()">📅 이달의 성가</button><button id="mainTabPsalm" class="tab" onclick="showPsalmSearch()">🎼 화답송 검색</button><button id="mainTabStats" class="tab" onclick="showStats()">📊 통계</button></div>
@@ -1262,7 +1269,7 @@ header p{color:#d6eae3 !important;}
   </div>
   <div id="archiveScheduleBox" style="display:none"></div>
 <div id="scheduleUtilityRow" class="schedule-utility-row">
-<a class="offline-hymn-link" href="offline/offline-hymns.html" target="_blank" rel="noopener">오프라인 성가책</a>
+<button class="offline-hymn-link" type="button" aria-haspopup="dialog" onclick="document.getElementById('offlineBookGuide').showModal()">오프라인 성가책</button>
 <div class="psalm-map-test-entry" style="margin:0;display:none"><button type="button" onclick="openPsalmMapAdmin()" style="background:#fff;color:#075c4e;border:1px solid #b8d3c7;border-radius:11px;padding:11px 16px;font-size:15px;font-weight:850;cursor:pointer">화답송 관리</button></div>
 <div class="past-schedule-action"><button id="temporaryHymnsButton" type="button" aria-controls="temporaryHymnsCard" aria-expanded="false">임시 오늘의 성가</button></div>
 <div id="pastScheduleAction" class="past-schedule-action"><button type="button" id="pastScheduleButton" onclick="togglePastSchedule()">지난 성가표 보기</button></div>
@@ -5195,4 +5202,16 @@ window.addEventListener('load',()=>setTimeout(loadFavorites,650));
   });
 })();
 </script>
+<dialog id="offlineBookGuide" class="hymn-edit-dialog" aria-labelledby="offlineBookGuideTitle">
+ <h2 id="offlineBookGuideTitle">오프라인 성가책</h2>
+ <p>인터넷이 연결되어 있을 때 성가책을 열고 홈 화면에 추가해 주세요. 아이패드는 Safari의 공유 메뉴에서 추가할 수 있습니다.</p>
+ <p>홈 화면의 성가책을 열어 이달의 성가 → 다운로드에서 전체 악보 또는 원하는 달의 성가표를 내려받으세요. 저장한 성가표와 악보는 같은 기기의 성가책에서 볼 수 있습니다.</p>
+ <p>악보는 브라우저가 이 성가책에 할당한 저장 공간에 보관됩니다. 폴더 경로를 선택하는 단계는 없습니다.</p>
+ <p>HTML 파일은 페이지를 별도로 보관할 때 사용합니다. HTML에 악보나 오프라인 저장 기능이 함께 들어 있지 않으므로, 인터넷 없이 보려면 홈 화면에 추가한 성가책에서 악보를 먼저 저장하세요.</p>
+ <div class="offline-book-guide-actions">
+  <a class="offline-hymn-link" href="offline/offline-hymns.html" target="_blank" rel="noopener">성가책 열기</a>
+  <a class="offline-hymn-link" href="offline/offline-hymns.html" download="offline-hymns.html">HTML 파일 받기</a>
+  <form method="dialog"><button class="offline-hymn-link" type="submit">닫기</button></form>
+ </div>
+</dialog>
 </body></html>
