@@ -215,6 +215,7 @@
     "key": "psalm-ordinary-6-year-b",
     "file": "responsorial-psalm/year-b/audio/ordinary-6/score.json"
   },
+<<<<<<< HEAD
   "responsorial-psalm/common/남북 통일 기원 미사_공통.webp": {
     "key": "psalm-korean-reconciliation-common",
     "file": "responsorial-psalm/common/audio/korean-reconciliation/score.json"
@@ -299,18 +300,24 @@
     "key": "psalm-ash-wednesday-common",
     "file": "responsorial-psalm/common/audio/ash-wednesday/score.json"
   },
+=======
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
   "responsorial-psalm/common/주님 공현 대축일_공통.webp": {
     "key": "psalm-epiphany-common",
     "file": "responsorial-psalm/common/audio/epiphany/score.json"
   },
+<<<<<<< HEAD
   "responsorial-psalm/common/주님 만찬 성 목요일_공통.webp": {
     "key": "psalm-holy-thursday-common",
     "file": "responsorial-psalm/common/audio/holy-thursday/score.json"
   },
+=======
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
   "responsorial-psalm/common/주님 봉헌 축일_공통.webp": {
     "key": "psalm-presentation-common",
     "file": "responsorial-psalm/common/audio/presentation/score.json"
   },
+<<<<<<< HEAD
   "responsorial-psalm/common/주님 수난 성금요일_공통.webp": {
     "key": "psalm-good-friday-common",
     "file": "responsorial-psalm/common/audio/good-friday/score.json"
@@ -334,5 +341,10 @@
   "responsorial-psalm/common/혼인 미사_공통.webp": {
     "key": "psalm-wedding-common",
     "file": "responsorial-psalm/common/audio/wedding/score.json"
+=======
+  "responsorial-psalm/common/예수 마리아 요셉의 성가정 축일_공통.webp": {
+  "key": "psalm-common-holy-family",
+  "file": "responsorial-psalm/common/audio/holy-family/score.json"
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
   }
 }

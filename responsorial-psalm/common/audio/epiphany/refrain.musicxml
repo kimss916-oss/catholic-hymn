@@ -1,6 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <score-partwise version="4.0">
   <work>
+<<<<<<< HEAD
     <work-title>주님 공현 대축일</work-title>
   </work>
   <part-list>
@@ -15,12 +16,32 @@
     </score-part>
     <score-part id="b">
       <part-name>베이스</part-name>
+=======
+    <work-title>주님 공현 대축일 화답송</work-title>
+  </work>
+  <part-list>
+    <score-part id="s">
+      <part-name>Soprano</part-name>
+    </score-part>
+    <score-part id="a">
+      <part-name>Alto</part-name>
+    </score-part>
+    <score-part id="t">
+      <part-name>Tenor</part-name>
+    </score-part>
+    <score-part id="b">
+      <part-name>Bass</part-name>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
     </score-part>
   </part-list>
   <part id="s">
     <measure number="1">
       <attributes>
+<<<<<<< HEAD
         <divisions>6</divisions>
+=======
+        <divisions>2</divisions>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <key>
           <fifths>2</fifths>
         </key>
@@ -33,9 +54,15 @@
           <line>2</line>
         </clef>
       </attributes>
+<<<<<<< HEAD
       <direction>
         <direction-type>
           <words>후렴</words>
+=======
+      <direction placement="above">
+        <direction-type>
+          <words> (연습 ♩ = 84)</words>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         </direction-type>
         <sound tempo="84" />
       </direction>
@@ -44,16 +71,32 @@
           <step>A</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
         <type>quarter</type>
+=======
+        <duration>2</duration>
+        <type>quarter</type>
+        <lyric number="1">
+          <text>주</text>
+        </lyric>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
       <note>
         <pitch>
           <step>A</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>12</duration>
         <type>half</type>
+=======
+        <duration>4</duration>
+        <type>half</type>
+        <lyric number="1">
+          <text>님</text>
+        </lyric>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
     </measure>
     <measure number="2">
@@ -62,32 +105,64 @@
           <step>B</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>3</duration>
         <type>eighth</type>
+=======
+        <duration>1</duration>
+        <type>eighth</type>
+        <lyric number="1">
+          <text>세</text>
+        </lyric>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
       <note>
         <pitch>
           <step>B</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>3</duration>
         <type>eighth</type>
+=======
+        <duration>1</duration>
+        <type>eighth</type>
+        <lyric number="1">
+          <text>상</text>
+        </lyric>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
       <note>
         <pitch>
           <step>B</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
         <type>quarter</type>
+=======
+        <duration>2</duration>
+        <type>quarter</type>
+        <lyric number="1">
+          <text>모</text>
+        </lyric>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
       <note>
         <pitch>
           <step>B</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
         <type>quarter</type>
+=======
+        <duration>2</duration>
+        <type>quarter</type>
+        <lyric number="1">
+          <text>든</text>
+        </lyric>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
     </measure>
     <measure number="3">
@@ -96,6 +171,7 @@
           <step>D</step>
           <octave>5</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
         <tie type="start" />
         <type>quarter</type>
@@ -114,6 +190,14 @@
         <notations>
           <tied type="stop" />
         </notations>
+=======
+        <duration>3</duration>
+        <type>quarter</type>
+        <dot />
+        <lyric number="1">
+          <text>민</text>
+        </lyric>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
       <note>
         <pitch>
@@ -121,16 +205,32 @@
           <alter>1</alter>
           <octave>5</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>3</duration>
         <type>eighth</type>
+=======
+        <duration>1</duration>
+        <type>eighth</type>
+        <lyric number="1">
+          <text>족</text>
+        </lyric>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
       <note>
         <pitch>
           <step>B</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
         <type>quarter</type>
+=======
+        <duration>2</duration>
+        <type>quarter</type>
+        <lyric number="1">
+          <text>들</text>
+        </lyric>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
     </measure>
     <measure number="4">
@@ -139,6 +239,7 @@
           <step>A</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>12</duration>
         <tie type="start" />
         <type>half</type>
@@ -157,6 +258,14 @@
         <notations>
           <tied type="stop" />
         </notations>
+=======
+        <duration>6</duration>
+        <type>half</type>
+        <dot />
+        <lyric number="1">
+          <text>이</text>
+        </lyric>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
     </measure>
     <measure number="5">
@@ -166,8 +275,16 @@
           <alter>1</alter>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
         <type>quarter</type>
+=======
+        <duration>2</duration>
+        <type>quarter</type>
+        <lyric number="1">
+          <text>당</text>
+        </lyric>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
       <note>
         <pitch>
@@ -175,8 +292,16 @@
           <alter>1</alter>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
         <type>quarter</type>
+=======
+        <duration>2</duration>
+        <type>quarter</type>
+        <lyric number="1">
+          <text>신</text>
+        </lyric>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
       <note>
         <pitch>
@@ -184,8 +309,16 @@
           <alter>1</alter>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
         <type>quarter</type>
+=======
+        <duration>2</duration>
+        <type>quarter</type>
+        <lyric number="1">
+          <text>을</text>
+        </lyric>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
     </measure>
     <measure number="6">
@@ -194,16 +327,32 @@
           <step>G</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
         <type>quarter</type>
+=======
+        <duration>2</duration>
+        <type>quarter</type>
+        <lyric number="1">
+          <text>경</text>
+        </lyric>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
       <note>
         <pitch>
           <step>G</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
         <type>quarter</type>
+=======
+        <duration>2</duration>
+        <type>quarter</type>
+        <lyric number="1">
+          <text>배</text>
+        </lyric>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
       <note>
         <pitch>
@@ -211,8 +360,16 @@
           <alter>1</alter>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
         <type>quarter</type>
+=======
+        <duration>2</duration>
+        <type>quarter</type>
+        <lyric number="1">
+          <text>하</text>
+        </lyric>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
     </measure>
     <measure number="7">
@@ -221,16 +378,32 @@
           <step>E</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>12</duration>
         <type>half</type>
+=======
+        <duration>4</duration>
+        <type>half</type>
+        <lyric number="1">
+          <text>리</text>
+        </lyric>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
       <note>
         <pitch>
           <step>E</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
         <type>quarter</type>
+=======
+        <duration>2</duration>
+        <type>quarter</type>
+        <lyric number="1">
+          <text>이</text>
+        </lyric>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
     </measure>
     <measure number="8">
@@ -239,6 +412,7 @@
           <step>D</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>12</duration>
         <tie type="start" />
         <type>half</type>
@@ -487,12 +661,28 @@
         <duration>12</duration>
         <type>half</type>
       </note>
+=======
+        <duration>6</duration>
+        <type>half</type>
+        <dot />
+        <lyric number="1">
+          <text>다</text>
+        </lyric>
+      </note>
+      <barline location="right">
+        <bar-style>light-heavy</bar-style>
+      </barline>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
     </measure>
   </part>
   <part id="a">
     <measure number="1">
       <attributes>
+<<<<<<< HEAD
         <divisions>6</divisions>
+=======
+        <divisions>2</divisions>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <key>
           <fifths>2</fifths>
         </key>
@@ -505,19 +695,26 @@
           <line>2</line>
         </clef>
       </attributes>
+<<<<<<< HEAD
       <direction>
         <direction-type>
           <words>후렴</words>
         </direction-type>
         <sound tempo="84" />
       </direction>
+=======
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       <note>
         <pitch>
           <step>F</step>
           <alter>1</alter>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
+=======
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
       <note>
@@ -526,7 +723,11 @@
           <alter>1</alter>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>12</duration>
+=======
+        <duration>4</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>half</type>
       </note>
     </measure>
@@ -536,7 +737,11 @@
           <step>G</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>3</duration>
+=======
+        <duration>1</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>eighth</type>
       </note>
       <note>
@@ -544,7 +749,11 @@
           <step>G</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>3</duration>
+=======
+        <duration>1</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>eighth</type>
       </note>
       <note>
@@ -552,7 +761,11 @@
           <step>G</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
+=======
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
       <note>
@@ -560,7 +773,11 @@
           <step>G</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
+=======
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
     </measure>
@@ -570,18 +787,25 @@
           <step>A</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
         <tie type="start" />
         <type>quarter</type>
         <notations>
           <tied type="start" />
         </notations>
+=======
+        <duration>3</duration>
+        <type>quarter</type>
+        <dot />
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
       <note>
         <pitch>
           <step>A</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>3</duration>
         <tie type="stop" />
         <type>eighth</type>
@@ -595,6 +819,9 @@
           <octave>4</octave>
         </pitch>
         <duration>3</duration>
+=======
+        <duration>1</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>eighth</type>
       </note>
       <note>
@@ -602,7 +829,11 @@
           <step>G</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
+=======
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
     </measure>
@@ -613,6 +844,7 @@
           <alter>1</alter>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>12</duration>
         <tie type="start" />
         <type>half</type>
@@ -632,6 +864,11 @@
         <notations>
           <tied type="stop" />
         </notations>
+=======
+        <duration>6</duration>
+        <type>half</type>
+        <dot />
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
     </measure>
     <measure number="5">
@@ -640,7 +877,11 @@
           <step>D</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
+=======
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
       <note>
@@ -648,7 +889,11 @@
           <step>D</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
+=======
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
       <note>
@@ -656,7 +901,11 @@
           <step>D</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
+=======
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
     </measure>
@@ -666,7 +915,11 @@
           <step>D</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
+=======
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
       <note>
@@ -675,7 +928,11 @@
           <alter>1</alter>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
+=======
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
       <note>
@@ -683,7 +940,11 @@
           <step>D</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
+=======
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
     </measure>
@@ -693,7 +954,11 @@
           <step>D</step>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
+=======
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
       <note>
@@ -702,13 +967,18 @@
           <alter>1</alter>
           <octave>4</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>12</duration>
+=======
+        <duration>4</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>half</type>
       </note>
     </measure>
     <measure number="8">
       <note>
         <pitch>
+<<<<<<< HEAD
           <step>B</step>
           <octave>3</octave>
         </pitch>
@@ -923,12 +1193,28 @@
         <duration>12</duration>
         <type>half</type>
       </note>
+=======
+          <step>A</step>
+          <octave>3</octave>
+        </pitch>
+        <duration>6</duration>
+        <type>half</type>
+        <dot />
+      </note>
+      <barline location="right">
+        <bar-style>light-heavy</bar-style>
+      </barline>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
     </measure>
   </part>
   <part id="t">
     <measure number="1">
       <attributes>
+<<<<<<< HEAD
         <divisions>6</divisions>
+=======
+        <divisions>2</divisions>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <key>
           <fifths>2</fifths>
         </key>
@@ -941,6 +1227,7 @@
           <line>4</line>
         </clef>
       </attributes>
+<<<<<<< HEAD
       <direction>
         <direction-type>
           <words>후렴</words>
@@ -954,70 +1241,121 @@
           <octave>4</octave>
         </pitch>
         <duration>6</duration>
+=======
+      <note>
+        <pitch>
+          <step>D</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
       <note>
         <pitch>
+<<<<<<< HEAD
           <step>C</step>
           <alter>1</alter>
           <octave>4</octave>
         </pitch>
         <duration>12</duration>
+=======
+          <step>D</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>4</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>half</type>
       </note>
     </measure>
     <measure number="2">
       <note>
         <pitch>
+<<<<<<< HEAD
           <step>C</step>
           <alter>1</alter>
           <octave>4</octave>
         </pitch>
         <duration>6</duration>
+=======
+          <step>D</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
       <note>
         <pitch>
+<<<<<<< HEAD
           <step>C</step>
           <alter>1</alter>
           <octave>4</octave>
         </pitch>
         <duration>6</duration>
+=======
+          <step>D</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
       <note>
         <pitch>
+<<<<<<< HEAD
           <step>C</step>
           <alter>1</alter>
           <octave>4</octave>
         </pitch>
         <duration>6</duration>
+=======
+          <step>D</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
     </measure>
     <measure number="3">
       <note>
         <pitch>
+<<<<<<< HEAD
           <step>C</step>
           <alter>1</alter>
           <octave>4</octave>
         </pitch>
         <duration>12</duration>
+=======
+          <step>D</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>4</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>half</type>
       </note>
       <note>
         <pitch>
+<<<<<<< HEAD
           <step>C</step>
           <alter>1</alter>
           <octave>4</octave>
         </pitch>
         <duration>6</duration>
+=======
+          <step>D</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
     </measure>
     <measure number="4">
       <note>
         <pitch>
+<<<<<<< HEAD
           <step>C</step>
           <alter>1</alter>
           <octave>4</octave>
@@ -1041,19 +1379,43 @@
         <notations>
           <tied type="stop" />
         </notations>
+=======
+          <step>D</step>
+          <octave>4</octave>
+        </pitch>
+        <duration>6</duration>
+        <type>half</type>
+        <dot />
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
     </measure>
     <measure number="5">
       <note>
         <pitch>
+<<<<<<< HEAD
           <step>A</step>
           <octave>3</octave>
         </pitch>
         <duration>6</duration>
+=======
+          <step>B</step>
+          <octave>3</octave>
+        </pitch>
+        <duration>2</duration>
         <type>quarter</type>
       </note>
       <note>
         <pitch>
+          <step>A</step>
+          <octave>3</octave>
+        </pitch>
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
+        <type>quarter</type>
+      </note>
+      <note>
+        <pitch>
+<<<<<<< HEAD
           <step>G</step>
           <octave>3</octave>
         </pitch>
@@ -1066,20 +1428,42 @@
           <octave>3</octave>
         </pitch>
         <duration>6</duration>
+=======
+          <step>A</step>
+          <octave>3</octave>
+        </pitch>
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
     </measure>
     <measure number="6">
       <note>
         <pitch>
+<<<<<<< HEAD
           <step>A</step>
           <octave>3</octave>
         </pitch>
         <duration>6</duration>
+=======
+          <step>B</step>
+          <octave>3</octave>
+        </pitch>
+        <duration>2</duration>
         <type>quarter</type>
       </note>
       <note>
         <pitch>
+          <step>A</step>
+          <octave>3</octave>
+        </pitch>
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
+        <type>quarter</type>
+      </note>
+      <note>
+        <pitch>
+<<<<<<< HEAD
           <step>G</step>
           <octave>3</octave>
         </pitch>
@@ -1092,25 +1476,45 @@
           <octave>3</octave>
         </pitch>
         <duration>6</duration>
+=======
+          <step>A</step>
+          <octave>3</octave>
+        </pitch>
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
     </measure>
     <measure number="7">
       <note>
         <pitch>
+<<<<<<< HEAD
           <step>G</step>
           <octave>3</octave>
         </pitch>
         <duration>12</duration>
+=======
+          <step>A</step>
+          <octave>3</octave>
+        </pitch>
+        <duration>4</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>half</type>
       </note>
       <note>
         <pitch>
+<<<<<<< HEAD
           <step>F</step>
           <alter>1</alter>
           <octave>3</octave>
         </pitch>
         <duration>6</duration>
+=======
+          <step>G</step>
+          <octave>3</octave>
+        </pitch>
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
     </measure>
@@ -1121,6 +1525,7 @@
           <alter>1</alter>
           <octave>3</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>12</duration>
         <tie type="start" />
         <type>half</type>
@@ -1325,12 +1730,25 @@
         <duration>12</duration>
         <type>half</type>
       </note>
+=======
+        <duration>6</duration>
+        <type>half</type>
+        <dot />
+      </note>
+      <barline location="right">
+        <bar-style>light-heavy</bar-style>
+      </barline>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
     </measure>
   </part>
   <part id="b">
     <measure number="1">
       <attributes>
+<<<<<<< HEAD
         <divisions>6</divisions>
+=======
+        <divisions>2</divisions>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <key>
           <fifths>2</fifths>
         </key>
@@ -1343,18 +1761,25 @@
           <line>4</line>
         </clef>
       </attributes>
+<<<<<<< HEAD
       <direction>
         <direction-type>
           <words>후렴</words>
         </direction-type>
         <sound tempo="84" />
       </direction>
+=======
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       <note>
         <pitch>
           <step>D</step>
           <octave>3</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
+=======
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
       <note>
@@ -1362,7 +1787,11 @@
           <step>D</step>
           <octave>3</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>12</duration>
+=======
+        <duration>4</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>half</type>
       </note>
     </measure>
@@ -1372,7 +1801,11 @@
           <step>G</step>
           <octave>3</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
+=======
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
       <note>
@@ -1380,7 +1813,11 @@
           <step>G</step>
           <octave>3</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
+=======
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
       <note>
@@ -1388,7 +1825,11 @@
           <step>G</step>
           <octave>3</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
+=======
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
     </measure>
@@ -1399,7 +1840,11 @@
           <alter>1</alter>
           <octave>3</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>12</duration>
+=======
+        <duration>4</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>half</type>
       </note>
       <note>
@@ -1407,7 +1852,11 @@
           <step>G</step>
           <octave>3</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
+=======
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
     </measure>
@@ -1417,6 +1866,7 @@
           <step>D</step>
           <octave>3</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>12</duration>
         <tie type="start" />
         <type>half</type>
@@ -1435,23 +1885,42 @@
         <notations>
           <tied type="stop" />
         </notations>
+=======
+        <duration>6</duration>
+        <type>half</type>
+        <dot />
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
     </measure>
     <measure number="5">
       <note>
         <pitch>
+<<<<<<< HEAD
           <step>A</step>
           <octave>3</octave>
         </pitch>
         <duration>6</duration>
+=======
+          <step>B</step>
+          <octave>3</octave>
+        </pitch>
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
       <note>
         <pitch>
+<<<<<<< HEAD
           <step>G</step>
           <octave>3</octave>
         </pitch>
         <duration>6</duration>
+=======
+          <step>A</step>
+          <octave>3</octave>
+        </pitch>
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
       <note>
@@ -1459,26 +1928,44 @@
           <step>D</step>
           <octave>3</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
+=======
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
     </measure>
     <measure number="6">
       <note>
         <pitch>
+<<<<<<< HEAD
           <step>F</step>
           <alter>1</alter>
           <octave>3</octave>
         </pitch>
         <duration>6</duration>
+=======
+          <step>G</step>
+          <octave>3</octave>
+        </pitch>
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
       <note>
         <pitch>
+<<<<<<< HEAD
           <step>G</step>
           <octave>3</octave>
         </pitch>
         <duration>6</duration>
+=======
+          <step>A</step>
+          <octave>3</octave>
+        </pitch>
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
       <note>
@@ -1486,7 +1973,11 @@
           <step>D</step>
           <octave>3</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>6</duration>
+=======
+        <duration>2</duration>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
         <type>quarter</type>
       </note>
     </measure>
@@ -1496,6 +1987,7 @@
           <step>A</step>
           <octave>2</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>12</duration>
         <tie type="start" />
         <type>half</type>
@@ -1514,6 +2006,11 @@
         <notations>
           <tied type="stop" />
         </notations>
+=======
+        <duration>6</duration>
+        <type>half</type>
+        <dot />
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
       </note>
     </measure>
     <measure number="8">
@@ -1522,6 +2019,7 @@
           <step>D</step>
           <octave>3</octave>
         </pitch>
+<<<<<<< HEAD
         <duration>12</duration>
         <tie type="start" />
         <type>half</type>
@@ -1719,6 +2217,15 @@
         <duration>12</duration>
         <type>half</type>
       </note>
+=======
+        <duration>6</duration>
+        <type>half</type>
+        <dot />
+      </note>
+      <barline location="right">
+        <bar-style>light-heavy</bar-style>
+      </barline>
+>>>>>>> 6f75f956ed2566dadd3b50cc26c3b0c2b76be12a
     </measure>
   </part>
 </score-partwise>
