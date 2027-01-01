@@ -214,5 +214,125 @@
   "responsorial-psalm/year-b/연중 제6주일_나해.webp": {
     "key": "psalm-ordinary-6-year-b",
     "file": "responsorial-psalm/year-b/audio/ordinary-6/score.json"
+  },
+  "responsorial-psalm/common/남북 통일 기원 미사_공통.webp": {
+    "key": "psalm-korean-reconciliation-common",
+    "file": "responsorial-psalm/common/audio/korean-reconciliation/score.json"
+  },
+  "responsorial-psalm/common/동정 마리아의 배필 성 요셉 대축일_공통.webp": {
+    "key": "psalm-saint-joseph-common",
+    "file": "responsorial-psalm/common/audio/saint-joseph/score.json"
+  },
+  "responsorial-psalm/common/라테라노 대성전 봉헌 축일_공통.webp": {
+    "key": "psalm-lateran-common",
+    "file": "responsorial-psalm/common/audio/lateran/score.json"
+  },
+  "responsorial-psalm/common/모든 성인 대축일_공통.webp": {
+    "key": "psalm-all-saints-common",
+    "file": "responsorial-psalm/common/audio/all-saints/score.json"
+  },
+  "responsorial-psalm/common/민족들의 복음화를 위한 미사_공통.webp": {
+    "key": "psalm-mission-sunday-common",
+    "file": "responsorial-psalm/common/audio/mission-sunday/score.json"
+  },
+  "responsorial-psalm/common/설_공통.webp": {
+    "key": "psalm-lunar-new-year-common",
+    "file": "responsorial-psalm/common/audio/lunar-new-year/score.json"
+  },
+  "responsorial-psalm/common/성 김대건 안드레아 사제 순교자 대축일_공통.webp": {
+    "key": "psalm-andrew-kim-common",
+    "file": "responsorial-psalm/common/audio/andrew-kim/score.json"
+  },
+  "responsorial-psalm/common/성 김대건 안드레아 사제와 성 정하상 바오로와 동료 순교자 대축일_공통.webp": {
+    "key": "psalm-korean-martyrs-common",
+    "file": "responsorial-psalm/common/audio/korean-martyrs/score.json"
+  },
+  "responsorial-psalm/common/성 베드로와 성 바오로 사도 대축일_공통.webp": {
+    "key": "psalm-peter-and-paul-common",
+    "file": "responsorial-psalm/common/audio/peter-and-paul/score.json"
+  },
+  "responsorial-psalm/common/성 십자가 현양 축일_공통.webp": {
+    "key": "psalm-holy-cross-common",
+    "file": "responsorial-psalm/common/audio/holy-cross/score.json"
+  },
+  "responsorial-psalm/common/성 요한 세례자 탄생 대축일_공통.webp": {
+    "key": "psalm-john-baptist-common",
+    "file": "responsorial-psalm/common/audio/john-baptist/score.json"
+  },
+  "responsorial-psalm/common/성령 강림 대축일_공통.webp": {
+    "key": "psalm-pentecost-common",
+    "file": "responsorial-psalm/common/audio/pentecost/score.json"
+  },
+  "responsorial-psalm/common/성모 승천 대축일_공통.webp": {
+    "key": "psalm-assumption-common",
+    "file": "responsorial-psalm/common/audio/assumption/score.json"
+  },
+  "responsorial-psalm/common/성유 축성 미사_공통.webp": {
+    "key": "psalm-chrism-common",
+    "file": "responsorial-psalm/common/audio/chrism/score.json"
+  },
+  "responsorial-psalm/common/세계 평화의 날_공통.webp": {
+    "key": "psalm-world-peace-common",
+    "file": "responsorial-psalm/common/audio/world-peace/score.json"
+  },
+  "responsorial-psalm/common/아기 예수의 성녀 데레사 동정 학자 대축일_공통.webp": {
+    "key": "psalm-therese-common",
+    "file": "responsorial-psalm/common/audio/therese/score.json"
+  },
+  "responsorial-psalm/common/예수 마리아 요셉의 성가정 축일_공통.webp": {
+    "key": "psalm-holy-family-common",
+    "file": "responsorial-psalm/common/audio/holy-family/score.json"
+  },
+  "responsorial-psalm/common/예수 부활 대축일 낮미사_공통.webp": {
+    "key": "psalm-easter-day-common",
+    "file": "responsorial-psalm/common/audio/easter-day/score.json"
+  },
+  "responsorial-psalm/common/원죄 없이 잉태되신 동정 마리아 대축일_공통.webp": {
+    "key": "psalm-immaculate-conception-common",
+    "file": "responsorial-psalm/common/audio/immaculate-conception/score.json"
+  },
+  "responsorial-psalm/common/위령 미사_공통.webp": {
+    "key": "psalm-funeral-common",
+    "file": "responsorial-psalm/common/audio/funeral/score.json"
+  },
+  "responsorial-psalm/common/재의 수요일_공통.webp": {
+    "key": "psalm-ash-wednesday-common",
+    "file": "responsorial-psalm/common/audio/ash-wednesday/score.json"
+  },
+  "responsorial-psalm/common/주님 공현 대축일_공통.webp": {
+    "key": "psalm-epiphany-common",
+    "file": "responsorial-psalm/common/audio/epiphany/score.json"
+  },
+  "responsorial-psalm/common/주님 만찬 성 목요일_공통.webp": {
+    "key": "psalm-holy-thursday-common",
+    "file": "responsorial-psalm/common/audio/holy-thursday/score.json"
+  },
+  "responsorial-psalm/common/주님 봉헌 축일_공통.webp": {
+    "key": "psalm-presentation-common",
+    "file": "responsorial-psalm/common/audio/presentation/score.json"
+  },
+  "responsorial-psalm/common/주님 수난 성금요일_공통.webp": {
+    "key": "psalm-good-friday-common",
+    "file": "responsorial-psalm/common/audio/good-friday/score.json"
+  },
+  "responsorial-psalm/common/주님 수난 성지 주일_공통.webp": {
+    "key": "psalm-palm-sunday-common",
+    "file": "responsorial-psalm/common/audio/palm-sunday/score.json"
+  },
+  "responsorial-psalm/common/주님 승천 대축일_공통.webp": {
+    "key": "psalm-ascension-common",
+    "file": "responsorial-psalm/common/audio/ascension/score.json"
+  },
+  "responsorial-psalm/common/주님 탄생 예고 대축일_공통.webp": {
+    "key": "psalm-annunciation-common",
+    "file": "responsorial-psalm/common/audio/annunciation/score.json"
+  },
+  "responsorial-psalm/common/한가위_공통.webp": {
+    "key": "psalm-chuseok-common",
+    "file": "responsorial-psalm/common/audio/chuseok/score.json"
+  },
+  "responsorial-psalm/common/혼인 미사_공통.webp": {
+    "key": "psalm-wedding-common",
+    "file": "responsorial-psalm/common/audio/wedding/score.json"
   }
 }
